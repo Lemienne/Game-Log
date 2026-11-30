@@ -4,61 +4,7 @@ const router = express.Router();
 
 const BASE = "/prototype";
 
-const libraryGames = [1, 2, 3, 4];
-const librarySortOrders = [
-  { label: "등록순", key: "added", ascending: [...libraryGames].reverse() },
-  { label: "이름순", key: "name", ascending: libraryGames },
-  { label: "발매순", key: "release", ascending: [4, 2, 1, 3] },
-];
-const librarySortOptions = librarySortOrders.flatMap(({ label, key, ascending }) => [
-  { label, key: key + "-asc", arrow: "↑", games: ascending },
-  { label, key: key + "-desc", arrow: "↓", games: [...ascending].reverse() },
-]);
-
-function getLibraryListOptions(query) {
-  const tab = query.tab === "wishlist" ? "wishlist" : "owned";
-  const selectedSort = librarySortOptions.find(({ key }) => key === query.sort);
-  return { tab, sort: selectedSort || librarySortOptions[1], selectedSort };
-}
-
-function libraryListHref(tab, sort) {
-  const path = BASE + "/library/games";
-  const params = new URLSearchParams();
-  if (tab === "wishlist") params.set("tab", tab);
-  if (sort) params.set("sort", sort.key);
-  return params.size ? path + "?" + params : path;
-}
-
-router.get("/library", function (req, res) {
-  res.render("library/page", {
-    title: "라이브러리", screen: "overview", games: libraryGames,
-    headerLabel: "라이브러리", headerHref: BASE + "/library", showSearch: true,
-  });
-});
-
-router.get("/library/games", function (req, res) {
-  const { tab, sort, selectedSort } = getLibraryListOptions(req.query);
-  const detailQuery = new URLSearchParams();
-  if (tab === "wishlist") detailQuery.set("tab", tab);
-  if (selectedSort) detailQuery.set("sort", selectedSort.key);
-
-  res.render("library/page", {
-    title: "모든 게임",
-    screen: "games", games: sort.games, tab, sort, selectedSort,
-    tabs: [
-      { key: "owned", label: "보유 게임", href: libraryListHref("owned", selectedSort) },
-      { key: "wishlist", label: "위시리스트", href: libraryListHref("wishlist", selectedSort) },
-    ],
-    sortOptions: librarySortOptions.map((option) => ({
-      ...option, href: libraryListHref(tab, option),
-    })),
-    detailQuery: detailQuery.toString(),
-    headerBack: BASE + "/library", showSearch: true, showHeaderMore: true,
-  });
-});
-
 const prototypeScreens = [
-  { path: "/queue", title: "리스트업", screen: "queue", headerLabel: "리스트업", showSearch: true },
   { path: "/journal", title: "기록", screen: "journal", headerLabel: "기록" },
   { path: "/stats", title: "게임 통계", screen: "stats", headerBack: BASE + "/account", showSearch: true, showHeaderMore: true },
 ];
