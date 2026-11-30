@@ -7,11 +7,7 @@
   const status = locals.steamState ?? "unregistered";
 %>
 <section class="account-profile">
-  <% if (accountAvatarUrl) { %>
-    <img class="account-profile-avatar" src="<%= accountAvatarUrl %>" alt="">
-  <% } else { %>
-    <span class="account-profile-avatar" aria-hidden="true">L</span>
-  <% } %>
+  <span class="account-profile-avatar" aria-hidden="true">L</span>
   <div><h1>나의 게임로그</h1><small>이메일</small></div>
 </section>
 <section class="library-section">
@@ -34,8 +30,8 @@
   </div>
 </section>
 <ul class="library-menu account-menu">
-  <li><a class="library-menu-entry" href="/account/stats">나의 통계와 Recap</a></li>
-  <li><a class="library-menu-entry" href="/library">라이브러리 관리</a></li>
-  <li><a class="library-menu-entry" href="/journal">플레이 기록</a></li>
+  <li><a class="library-menu-entry" href="/prototype/stats">나의 통계와 Recap</a></li>
+  <li><a class="library-menu-entry" href="/prototype/library">라이브러리 관리</a></li>
+  <li><a class="library-menu-entry" href="/prototype/journal">플레이 기록</a></li>
 </ul>
-<a class="library-play-button account-logout" href="/login">로그아웃</a>
+<a class="library-play-button account-logout" href="/prototype/login">로그아웃</a>

@@ -1,7 +1,6 @@
 const libraryTabs = document.querySelector("[data-library-tabs]");
 const tabLinks = libraryTabs.querySelectorAll("[data-library-tab]");
 const ownedOnly = document.querySelectorAll("[data-owned-only]");
-const wishlistOnly = document.querySelectorAll("[data-wishlist-only]");
 const listLinks = document.querySelectorAll(".library-sort-options a, .library-game-row");
 
 function showLibraryTab() {
@@ -13,7 +12,6 @@ function showLibraryTab() {
     else link.removeAttribute("aria-current");
   }
   for (const element of ownedOnly) element.hidden = isWishlist;
-  for (const element of wishlistOnly) element.hidden = !isWishlist;
   for (const link of listLinks) {
     const url = new URL(link.href);
     if (isWishlist) url.searchParams.set("tab", "wishlist");

@@ -26,7 +26,7 @@
 <ul class="library-game-list">
   <% for (const number of games) { %>
     <li>
-      <a class="library-game-row" href="/library/games/<%= number %>?<%= detailQuery %>">
+      <a class="library-game-row" href="/prototype/library/games/<%= number %><%= detailQuery ? "?" + detailQuery : "" %>">
         <span class="poster-placeholder library-poster">게임 포스터 <%= number %></span>
         <span>
           게임 타이틀 <%= number %>
@@ -37,13 +37,4 @@
     </li>
   <% } %>
 </ul>
-<% if (showRevisit) { %>
-  <section class="library-section" aria-labelledby="revisit-heading">
-    <h2 id="revisit-heading">
-      <span data-owned-only <%= tab === "wishlist" ? "hidden" : "" %>>다시 만나고 싶은 게임</span>
-      <span data-wishlist-only <%= tab === "owned" ? "hidden" : "" %>>곧 출시되는 게임</span>
-    </h2>
-    <%- include("cards", { listClass: "home-rail library-revisit", headingId: "revisit-heading" }) %>
-  </section>
-<% } %>
 <script src="/javascripts/library-tabs.js" defer></script>

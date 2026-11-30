@@ -6,7 +6,7 @@
   <ul class="home-rail playing-rail" tabindex="0" aria-labelledby="playing-heading">
     <% for (const number of itemNumbers) { %>
       <li>
-        <a class="playing-card home-game-link" href="/library/games/<%= number %>?from=home"
+        <a class="playing-card home-game-link" href="/prototype/library/games/<%= number %>?from=home"
           aria-labelledby="home-game-title-<%= number %>" draggable="false">
           <div class="poster-placeholder">게임 포스터 <%= number %></div>
           <div class="playing-details">
@@ -21,7 +21,7 @@
 </section>
 
 <section class="home-section" aria-labelledby="memo-heading">
-  <h2 id="memo-heading"><a class="home-section-link" href="/journal">메모</a></h2>
+  <h2 id="memo-heading"><a class="home-section-link" href="/prototype/journal">메모</a></h2>
   <ul class="home-rail memo-rail" tabindex="0" aria-labelledby="memo-heading">
     <% for (const number of itemNumbers) { %>
       <li class="memo-card">
@@ -34,7 +34,7 @@
 </section>
 
 <section class="home-section" aria-labelledby="queue-heading">
-  <h2 id="queue-heading"><a class="home-section-link" href="/queue">다음 플레이</a></h2>
+  <h2 id="queue-heading"><a class="home-section-link" href="/prototype/queue">다음 플레이</a></h2>
   <ul class="home-queue">
     <% for (const number of itemNumbers) { %>
       <li class="queue-item">
