@@ -17,6 +17,14 @@
               <span aria-hidden="true">●</span> Steam 연결됨
             </p>
             <p><%= steamDisplayName %></p>
+            <small><%= lastSyncedText %></small>
+            <% if (lastSyncResultText) { %>
+              <small><%= lastSyncResultText %></small>
+            <% } %>
+            <form action="/steam/sync" method="post">
+              <button class="library-play-button" type="submit">지금 동기화</button>
+            </form>
+            <small>홈 화면을 열 때 마지막 동기화가 <%= autoSyncIntervalHours %>시간보다 오래됐으면 자동으로 동기화합니다.</small>
             <small>연결을 해제해도 가져온 게임과 기록은 그대로 남아 있습니다.</small>
             <form action="/steam/unlink" method="post">
               <button class="library-play-button" type="submit">연결 해제</button>
