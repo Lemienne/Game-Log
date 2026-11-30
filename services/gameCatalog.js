@@ -8,7 +8,7 @@ const GAME_FIELDS =
   "involved_companies.company.name, involved_companies.developer, involved_companies.publisher";
 const SEARCH_GAME_TYPES = "0,8,9"; // 본편, 리메이크, 리마스터
 const SEARCH_LIMIT = 20;
-const COVER_IMAGE_BASE_URL = "https://images.igdb.com/igdb/image/upload/t_cover_small";
+const IGDB_IMAGE_BASE_URL = "https://images.igdb.com/igdb/image/upload";
 const CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7일
 const DUPLICATE_KEY_ERROR_CODE = 11000;
 const IGDB_DATA_ERROR_MESSAGE = "게임 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
@@ -69,6 +69,17 @@ function toGameFields(igdbGame) {
   };
 }
 
+// 게임의 커버 이미지 주소를 돌려준다. 크기는 "cover_small", "cover_big" 중 하나. 이미지가 없으면 null
+function getCoverUrl(game, size) {
+  if (game.coverImageId) {
+    return IGDB_IMAGE_BASE_URL + "/t_" + size + "/" + game.coverImageId + ".jpg";
+  }
+  if (game.coverUrl) {
+    return game.coverUrl;
+  }
+  return null;
+}
+
 // 제목으로 IGDB를 검색해 화면용 결과를 돌려준다. DB에는 저장하지 않는다
 async function search(keyword) {
   if (typeof keyword !== "string") {
@@ -90,10 +101,6 @@ async function search(keyword) {
   for (const igdbGame of igdbGames) {
     const fields = toGameFields(igdbGame);
 
-    let coverUrl = null;
-    if (fields.coverImageId) {
-      coverUrl = COVER_IMAGE_BASE_URL + "/" + fields.coverImageId + ".jpg";
-    }
     let releaseYear = null;
     if (fields.firstReleaseDate) {
       releaseYear = fields.firstReleaseDate.getUTCFullYear();
@@ -102,7 +109,7 @@ async function search(keyword) {
     results.push({
       igdbId: fields.igdbId,
       title: fields.title,
-      coverUrl: coverUrl,
+      coverUrl: getCoverUrl(fields, "cover_small"),
       releaseYear: releaseYear,
     });
   }
@@ -165,4 +172,4 @@ async function refreshIfStale(game) {
   return game;
 }
 
-module.exports = { search, getByIgdbId, refreshIfStale, toGameFields };
+module.exports = { search, getByIgdbId, refreshIfStale, toGameFields, getCoverUrl };

@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 
-const { toGameFields } = require("../services/gameCatalog");
+const { toGameFields, getCoverUrl } = require("../services/gameCatalog");
 
 test("Game 변환: 중첩 응답과 Unix 초를 Game 필드로 변환한다", () => {
   const igdbGame = {
@@ -53,4 +53,13 @@ test("Game 변환: 누락된 선택 필드는 빈 배열 또는 null이 된다",
 test("Game 변환: IGDB 응답에 ID 또는 제목이 없으면 502를 던진다", () => {
   assert.throws(() => toGameFields({ name: "게임" }), { status: 502 });
   assert.throws(() => toGameFields({ id: 123 }), { status: 502 });
+});
+
+test("커버 주소: IGDB 이미지, Steam 주소, 없음 순서로 고른다", () => {
+  assert.strictEqual(
+    getCoverUrl({ coverImageId: "co123", coverUrl: "https://example.com/a.jpg" }, "cover_big"),
+    "https://images.igdb.com/igdb/image/upload/t_cover_big/co123.jpg"
+  );
+  assert.strictEqual(getCoverUrl({ coverUrl: "https://example.com/a.jpg" }, "cover_big"), "https://example.com/a.jpg");
+  assert.strictEqual(getCoverUrl({}, "cover_big"), null);
 });
