@@ -1,6 +1,7 @@
 const express = require("express");
 const path = require("path");
 const logger = require("morgan");
+const methodOverride = require("method-override");
 
 const env = require("./config/env");
 const connectDB = require("./config/db");
@@ -30,6 +31,8 @@ app.set("view engine", "ejs");
 app.use(logger("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+// 폼의 ?_method=PUT 같은 값을 보고 요청 메서드를 바꾼다
+app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
 app.use(sessionMiddleware);
 
