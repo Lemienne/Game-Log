@@ -842,6 +842,10 @@ body {
   background: var(--brand);
 }
 
+.game-detail-section .library-segments {
+  margin-bottom: 20px;
+}
+
 .game-edit-link {
   display: grid;
   place-items: center;
@@ -1311,6 +1315,54 @@ body {
 .library-delete-button {
   border-color: var(--error);
   color: var(--error);
+}
+
+.review-form textarea {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.review-form textarea::placeholder {
+  color: var(--library-meta);
+}
+
+.review-count {
+  color: var(--library-meta);
+  font-size: 14px;
+}
+
+.review-list {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.review-card {
+  width: auto;
+  min-height: 0;
+}
+
+.review-card :is(h3, p) {
+  margin: 0;
+}
+
+.review-card h3 {
+  font-size: 14px;
+}
+
+.review-meta {
+  color: var(--library-meta);
+  font-size: 12px;
+}
+
+.review-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* 데스크톱(1024px 이상): 본문을 가운데 고정 폭으로 두고, 하단 바는 기존처럼 가운데 480px */

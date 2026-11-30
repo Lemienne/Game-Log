@@ -5,6 +5,7 @@ const UserGame = require("../models/UserGame");
 const JournalEntry = require("../models/JournalEntry");
 const gameCatalog = require("../services/gameCatalog");
 const journalController = require("./journalController");
+const reviewController = require("./reviewController");
 const { STATUSES, STATUS_LABELS, PLATFORMS, PLATFORM_LABELS } = require("../config/constants");
 
 const IGDB_ERROR_STATUS = 502;
@@ -140,7 +141,7 @@ async function buildTabData(tab, userGame) {
   if (tab === "goals") {
     return {};
   }
-  return {};
+  return reviewController.buildReviewTab(userGame);
 }
 
 // 검색 결과에서 고른 게임의 Game 캐시를 만들고 상세 화면으로 보낸다
@@ -181,6 +182,9 @@ async function show(req, res) {
     tabData = await buildTabData(tab, userGame);
   }
 
+  // 공개 리뷰는 라이브러리에 없는 게임에서도 보여 준다
+  const publicReviews = await reviewController.buildPublicReviewSection(game._id, req.user._id);
+
   res.render("games/show", {
     title: game.title,
     headerBack: "/library",
@@ -193,6 +197,7 @@ async function show(req, res) {
     tab,
     tabLinks: buildTabLinks(game._id, tab),
     tabData,
+    publicReviews,
   });
 }
 

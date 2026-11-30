@@ -1,1 +1,12 @@
-<p class="library-subtitle">리뷰 기능은 준비 중입니다.</p>
+<% if (tabData.hasReview) { %>
+  <p class="library-rating">내 평점 <%= tabData.myRatingText %></p>
+<% } else { %>
+  <p class="library-subtitle">아직 작성한 리뷰가 없습니다.</p>
+<% } %>
+<%- include("../../partials/reviewForm", { reviewForm: tabData.reviewForm }) %>
+<% if (tabData.hasReview) { %>
+  <form class="library-delete-form" method="post" action="<%= tabData.deleteAction %>" data-confirm="리뷰를 삭제할까요?">
+    <button class="library-play-button library-delete-button" type="submit">리뷰 삭제</button>
+  </form>
+  <script src="/javascripts/confirm-delete.js" defer></script>
+<% } %>
