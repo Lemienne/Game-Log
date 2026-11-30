@@ -469,10 +469,6 @@ body {
   border-radius: 12px;
 }
 
-.library-revisit > li {
-  width: min(218px, 70vw);
-}
-
 .library-content small {
   color: var(--library-meta);
   font-size: 12px;
@@ -984,4 +980,25 @@ body {
   margin: 24px 0;
   color: var(--accent);
   font-size: 12px;
+}
+
+/* 데스크톱(1024px 이상): 본문을 가운데 고정 폭으로 두고, 하단 바는 기존처럼 가운데 480px */
+@media (min-width: 1024px) {
+  :root {
+    --content-max: 960px;
+  }
+
+  .page-header,
+  .page-content {
+    max-width: var(--content-max);
+    margin-inline: auto;
+  }
+
+  .library-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .library-detail-hero .library-poster {
+    width: 236px;
+  }
 }
