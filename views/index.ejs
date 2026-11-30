@@ -4,6 +4,7 @@
   <body class="<%= showNavigation ? 'has-navigation' : '' %>">
     <%- include("partials/header") %>
     <main class="page-content<%= currentSection?.path === "/" ? " home-content" : "" %>">
+      <%- include("partials/flash") %>
       <% if (currentSection?.path === "/") { %>
         <%- include("partials/home") %>
       <% } else { %>

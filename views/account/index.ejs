@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content">
+      <%- include("../partials/flash") %>
+      <section class="account-profile">
+        <span class="account-profile-avatar" aria-hidden="true"><%= avatarInitial %></span>
+        <div><h1><%= nickname %></h1><small><%= email %></small></div>
+      </section>
+      <form action="/logout" method="post">
+        <button class="library-play-button account-logout" type="submit">로그아웃</button>
+      </form>
+    </main>
+    <%- include("../partials/foot") %>
+  </body>
+</html>

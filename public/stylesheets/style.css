@@ -4,6 +4,7 @@
   --text: #f7f7fb;
   --muted: #d5d5d5;
   --accent: #35b1f5;
+  --error: #ff646c;
   --brand: #502bb9;
   --nav-surface: rgb(255 255 255 / 5%);
   --nav-edge: rgb(255 255 255 / 48%);
@@ -980,6 +981,26 @@ body {
   margin: 24px 0;
   color: var(--accent);
   font-size: 12px;
+}
+
+.flash-message {
+  margin: 0 0 var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--space-md);
+  background: var(--brand);
+  color: var(--text);
+}
+
+.form-errors {
+  display: grid;
+  gap: 4px;
+  margin-top: 24px;
+  color: var(--error);
+  font-size: 14px;
+}
+
+.form-errors p {
+  margin: 0;
 }
 
 /* 데스크톱(1024px 이상): 본문을 가운데 고정 폭으로 두고, 하단 바는 기존처럼 가운데 480px */

@@ -1,0 +1,7 @@
+<% if (errors.length > 0) { %>
+  <div class="form-errors" role="alert">
+    <% for (const message of errors) { %>
+      <p><%= message %></p>
+    <% } %>
+  </div>
+<% } %>
