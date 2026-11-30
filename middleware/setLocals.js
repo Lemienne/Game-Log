@@ -43,7 +43,7 @@ async function setLocals(req, res, next) {
   const section = "/" + pathname.split("/")[1];
 
   res.locals.navigation = navigation;
-  const navigationSection = section === "/search" ? "/library" : section;
+  const navigationSection = section === "/search" || section === "/games" ? "/library" : section;
   res.locals.currentSection = navigation.find(({ path }) => path === navigationSection);
   // A route can also pass showNavigation: false when rendering its view.
   res.locals.showNavigation = !sectionsWithoutNavigation.has(section);
