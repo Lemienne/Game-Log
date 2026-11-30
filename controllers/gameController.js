@@ -9,6 +9,14 @@ const IGDB_ERROR_STATUS = 502;
 const GAME_NOT_FOUND_MESSAGE = "게임을 찾을 수 없습니다.";
 const NO_INFO_TEXT = "정보 없음";
 
+// 상세 화면의 "내 기록" 탭. 값은 views/games/tabs/ 아래 파일 이름과 같다
+const TABS = [
+  { value: "journal", label: "일지" },
+  { value: "goals", label: "목표" },
+  { value: "review", label: "리뷰" },
+];
+const DEFAULT_TAB = "journal";
+
 // 출시일을 "2017년 2월 24일" 형태로 바꾼다. IGDB 날짜는 UTC 기준이다
 function formatReleaseDate(date) {
   if (!date) {
@@ -71,6 +79,7 @@ function buildMyEntry(userGame) {
   }
 
   return {
+    id: userGame._id.toString(),
     editHref: "/library/" + userGame._id + "/edit",
     statusLabel: STATUS_LABELS[userGame.status],
     platformsText: platformLabels.length > 0 ? platformLabels.join(", ") : "없음",
@@ -91,6 +100,39 @@ function buildAddFormOptions() {
   }
 
   return { statusOptions, platformOptions };
+}
+
+// 쿼리의 tab 값을 읽는다. 모르는 값이면 일지 탭으로 본다
+function readTab(value) {
+  for (const tab of TABS) {
+    if (tab.value === value) {
+      return tab.value;
+    }
+  }
+  return DEFAULT_TAB;
+}
+
+function buildTabLinks(gameId, currentTab) {
+  const links = [];
+  for (const tab of TABS) {
+    links.push({
+      label: tab.label,
+      href: "/games/" + gameId + "?tab=" + tab.value + "#records",
+      isCurrent: tab.value === currentTab,
+    });
+  }
+  return links;
+}
+
+// 고른 탭에 보여 줄 값을 만든다. 탭마다 필요한 조회만 한다
+async function buildTabData(tab, userGame) {
+  if (tab === "journal") {
+    return {};
+  }
+  if (tab === "goals") {
+    return {};
+  }
+  return {};
 }
 
 // 검색 결과에서 고른 게임의 Game 캐시를 만들고 상세 화면으로 보낸다
@@ -124,6 +166,13 @@ async function show(req, res) {
 
   const { statusOptions, platformOptions } = buildAddFormOptions();
 
+  // 내 기록(일지·목표·리뷰)은 라이브러리에 있는 게임에만 보여 준다
+  const tab = readTab(req.query.tab);
+  let tabData = {};
+  if (userGame) {
+    tabData = await buildTabData(tab, userGame);
+  }
+
   res.render("games/show", {
     title: game.title,
     headerBack: "/library",
@@ -133,6 +182,9 @@ async function show(req, res) {
     statusOptions,
     platformOptions,
     defaultStatus: "none",
+    tab,
+    tabLinks: buildTabLinks(game._id, tab),
+    tabData,
   });
 }
 
