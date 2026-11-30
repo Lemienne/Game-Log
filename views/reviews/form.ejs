@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content">
+      <%- include("../partials/flash") %>
+      <h1>리뷰 저장</h1>
+      <p class="library-subtitle"><%= gameTitle %></p>
+      <%- include("../partials/reviewForm") %>
+    </main>
+    <%- include("../partials/foot") %>
+  </body>
+</html>

@@ -2,7 +2,10 @@ const createError = require("http-errors");
 
 const Game = require("../models/Game");
 const UserGame = require("../models/UserGame");
+const JournalEntry = require("../models/JournalEntry");
 const gameCatalog = require("../services/gameCatalog");
+const journalController = require("./journalController");
+const reviewController = require("./reviewController");
 const { STATUSES, STATUS_LABELS, PLATFORMS, PLATFORM_LABELS } = require("../config/constants");
 
 const IGDB_ERROR_STATUS = 502;
@@ -127,12 +130,18 @@ function buildTabLinks(gameId, currentTab) {
 // 고른 탭에 보여 줄 값을 만든다. 탭마다 필요한 조회만 한다
 async function buildTabData(tab, userGame) {
   if (tab === "journal") {
-    return {};
+    const entries = await JournalEntry.find({ user: userGame.user, userGame: userGame._id })
+      .sort({ playedOn: -1, createdAt: -1 });
+    return {
+      formAction: "/library/" + userGame._id + "/journal",
+      values: { title: "", body: "", playedOn: journalController.getTodayText() },
+      entries: journalController.buildEntryItems(entries),
+    };
   }
   if (tab === "goals") {
     return {};
   }
-  return {};
+  return reviewController.buildReviewTab(userGame);
 }
 
 // 검색 결과에서 고른 게임의 Game 캐시를 만들고 상세 화면으로 보낸다
@@ -173,6 +182,9 @@ async function show(req, res) {
     tabData = await buildTabData(tab, userGame);
   }
 
+  // 공개 리뷰는 라이브러리에 없는 게임에서도 보여 준다
+  const publicReviews = await reviewController.buildPublicReviewSection(game._id, req.user._id);
+
   res.render("games/show", {
     title: game.title,
     headerBack: "/library",
@@ -185,6 +197,7 @@ async function show(req, res) {
     tab,
     tabLinks: buildTabLinks(game._id, tab),
     tabData,
+    publicReviews,
   });
 }
 

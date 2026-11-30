@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content">
+      <%- include("../partials/flash") %>
+      <h1><%= pageTitle %></h1>
+      <p class="library-subtitle"><%= gameTitle %></p>
+      <form class="library-edit-form journal-form" method="post" action="<%= formAction %>">
+        <%- include("../partials/formErrors") %>
+        <%- include("../partials/journalFields") %>
+        <button class="library-play-button login-submit" type="submit">저장</button>
+      </form>
+      <% if (deleteAction) { %>
+        <form class="library-delete-form" method="post" action="<%= deleteAction %>" data-confirm="이 일지를 삭제할까요?">
+          <button class="library-play-button library-delete-button" type="submit">일지 삭제</button>
+        </form>
+      <% } %>
+    </main>
+    <%- include("../partials/foot") %>
+    <% if (deleteAction) { %>
+      <script src="/javascripts/confirm-delete.js" defer></script>
+    <% } %>
+  </body>
+</html>

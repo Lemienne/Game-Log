@@ -1,1 +1,17 @@
-<p class="library-subtitle">일지 기능은 준비 중입니다.</p>
+<form class="library-edit-form journal-form" method="post" action="<%= tabData.formAction %>">
+  <%- include("../../partials/journalFields", { values: tabData.values }) %>
+  <button class="library-play-button login-submit" type="submit">일지 저장</button>
+</form>
+
+<h3 class="journal-list-heading">이 게임의 일지</h3>
+<% if (tabData.entries.length === 0) { %>
+  <div class="library-empty">
+    <p>아직 쓴 일지가 없습니다. 위 폼에서 첫 일지를 남겨 보세요.</p>
+  </div>
+<% } else { %>
+  <ul class="journal-list">
+    <% for (const entry of tabData.entries) { %>
+      <li><%- include("../../partials/journalEntry", { entry }) %></li>
+    <% } %>
+  </ul>
+<% } %>
