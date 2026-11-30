@@ -15,6 +15,8 @@ const indexRouter = require("./routes/index");
 const accountRouter = require("./routes/account");
 const libraryRouter = require("./routes/library");
 const queueRouter = require("./routes/queue");
+const searchRouter = require("./routes/search");
+const gamesRouter = require("./routes/games");
 const prototypeRouter = require("./routes/prototype");
 
 const app = express();
@@ -55,6 +57,8 @@ app.use("/", indexRouter);
 app.use("/account", accountRouter);
 app.use("/library", libraryRouter);
 app.use("/queue", queueRouter);
+app.use("/search", searchRouter);
+app.use("/games", gamesRouter);
 
 app.use(notFound);
 app.use(errorHandler);
