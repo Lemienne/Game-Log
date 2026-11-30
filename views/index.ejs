@@ -5,6 +5,9 @@
     <%- include("partials/header") %>
     <main class="page-content<%= currentSection?.path === "/" ? " home-content" : "" %>">
       <%- include("partials/flash") %>
+      <% if (locals.autoSync) { %>
+        <div class="flash-message" role="status" data-auto-sync hidden></div>
+      <% } %>
       <% if (currentSection?.path === "/") { %>
         <%- include("partials/home") %>
       <% } else { %>
@@ -12,5 +15,8 @@
       <% } %>
     </main>
     <%- include("partials/foot") %>
+    <% if (locals.autoSync) { %>
+      <script src="/javascripts/auto-sync.js" defer></script>
+    <% } %>
   </body>
 </html>
