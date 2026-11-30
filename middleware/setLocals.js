@@ -1,3 +1,5 @@
+const User = require("../models/User");
+
 const navigation = [
   { path: "/", label: "홈", icon: "home" },
   { path: "/library", label: "라이브러리", icon: "library" },
@@ -8,7 +10,33 @@ const navigation = [
 
 const sectionsWithoutNavigation = new Set(["/login", "/signup", "/register"]);
 
-function setLocals(req, res, next) {
+// 세션의 사용자 id로 사용자를 찾는다. 계정이 지워졌으면 세션에서 id를 지운다
+async function loadCurrentUser(req) {
+  if (!req.session.userId) {
+    return null;
+  }
+  const user = await User.findById(req.session.userId);
+  if (!user) {
+    delete req.session.userId;
+  }
+  return user;
+}
+
+// 세션의 알림 문구를 한 번만 꺼내고 세션에서는 지운다
+function takeFlash(req) {
+  const flash = req.session.flash;
+  if (flash) {
+    delete req.session.flash;
+  }
+  return flash || null;
+}
+
+async function setLocals(req, res, next) {
+  const user = await loadCurrentUser(req);
+  req.user = user;
+  res.locals.currentUser = user;
+  res.locals.flash = takeFlash(req);
+
   // 예시 화면(/prototype/...)도 실제 경로처럼 메뉴를 표시한다
   const pathname =
     req.path.replace(/\/+$/, "").toLowerCase().replace(/^\/prototype(?=\/|$)/, "") || "/";

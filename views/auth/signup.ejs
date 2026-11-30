@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content prototype-content">
+      <%- include("../partials/flash") %>
+      <section class="login-preview">
+        <h1>회원가입</h1>
+        <p class="prototype-subtitle">이메일과 닉네임으로<br>나만의 Game Log를 시작하세요.</p>
+        <form action="/signup" method="post">
+          <%- include("../partials/formErrors") %>
+          <div class="login-fields">
+            <label>이메일<input type="email" name="email" value="<%= values.email %>" autocomplete="email" placeholder="이메일을 입력하세요" required></label>
+            <label>비밀번호<input type="password" name="password" autocomplete="new-password" placeholder="<%= passwordMinLength %>자 이상 입력하세요" minlength="<%= passwordMinLength %>" required></label>
+            <label>닉네임<input type="text" name="nickname" value="<%= values.nickname %>" autocomplete="nickname" placeholder="닉네임을 입력하세요" required></label>
+          </div>
+          <button class="library-play-button login-submit" type="submit">가입하기</button>
+        </form>
+        <div class="login-links"><a href="/login">이미 계정이 있나요? 로그인</a></div>
+      </section>
+    </main>
+    <%- include("../partials/foot") %>
+  </body>
+</html>
