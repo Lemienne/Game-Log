@@ -81,6 +81,32 @@
               <%- include("tabs/" + tab) %>
             </section>
           <% } %>
+
+          <section class="game-detail-section" id="reviews">
+            <h2>공개 리뷰</h2>
+            <% if (publicReviews.ratingCount > 0) { %>
+              <p class="library-rating">평균 <%= publicReviews.averageText %> / 5 <span class="review-count">평가 <%= publicReviews.ratingCount %>개</span></p>
+            <% } else { %>
+              <p class="library-subtitle">아직 평가가 없습니다.</p>
+            <% } %>
+            <% if (publicReviews.items.length > 0) { %>
+              <ul class="review-list">
+                <% for (const item of publicReviews.items) { %>
+                  <li class="memo-card review-card">
+                    <h3><%= item.nickname %></h3>
+                    <p class="review-meta"><%= item.ratingText %> · <%= item.createdText %></p>
+                    <% if (item.body) { %>
+                      <p class="review-body"><%= item.body %></p>
+                    <% } %>
+                  </li>
+                <% } %>
+              </ul>
+            <% } else { %>
+              <div class="library-empty">
+                <p>다른 사용자의 공개 리뷰가 아직 없습니다.</p>
+              </div>
+            <% } %>
+          </section>
         </div>
       </div>
     </main>
