@@ -2,7 +2,9 @@ const createError = require("http-errors");
 
 const Game = require("../models/Game");
 const UserGame = require("../models/UserGame");
+const JournalEntry = require("../models/JournalEntry");
 const gameCatalog = require("../services/gameCatalog");
+const journalController = require("./journalController");
 const { STATUSES, STATUS_LABELS, PLATFORMS, PLATFORM_LABELS } = require("../config/constants");
 
 const IGDB_ERROR_STATUS = 502;
@@ -127,7 +129,13 @@ function buildTabLinks(gameId, currentTab) {
 // 고른 탭에 보여 줄 값을 만든다. 탭마다 필요한 조회만 한다
 async function buildTabData(tab, userGame) {
   if (tab === "journal") {
-    return {};
+    const entries = await JournalEntry.find({ user: userGame.user, userGame: userGame._id })
+      .sort({ playedOn: -1, createdAt: -1 });
+    return {
+      formAction: "/library/" + userGame._id + "/journal",
+      values: { title: "", body: "", playedOn: journalController.getTodayText() },
+      entries: journalController.buildEntryItems(entries),
+    };
   }
   if (tab === "goals") {
     return {};

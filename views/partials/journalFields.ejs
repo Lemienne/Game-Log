@@ -1,0 +1,11 @@
+<div class="login-fields">
+  <label>제목
+    <input type="text" name="title" value="<%= values.title %>" maxlength="100" required>
+  </label>
+  <label>내용
+    <textarea name="body" rows="6" maxlength="5000" required><%= values.body %></textarea>
+  </label>
+  <label>플레이 날짜
+    <input type="date" name="playedOn" value="<%= values.playedOn %>" required>
+  </label>
+</div>

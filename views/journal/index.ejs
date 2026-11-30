@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content">
+      <%- include("../partials/flash") %>
+      <h1>플레이의 순간들</h1>
+      <p class="library-subtitle">모든 게임의 일지를 플레이한 날짜가 최근인 순서로 보여 줍니다.</p>
+      <section class="library-section" aria-labelledby="journal-heading">
+        <h2 id="journal-heading">플레이 일지</h2>
+        <% if (entries.length === 0) { %>
+          <div class="library-empty">
+            <p>아직 쓴 일지가 없습니다. 라이브러리에서 게임을 골라 첫 일지를 남겨 보세요.</p>
+            <a class="library-empty-link" href="/library">라이브러리로 가기</a>
+          </div>
+        <% } else { %>
+          <ul class="journal-list">
+            <% for (const entry of entries) { %>
+              <li><%- include("../partials/journalEntry", { entry }) %></li>
+            <% } %>
+          </ul>
+        <% } %>
+      </section>
+    </main>
+    <%- include("../partials/foot") %>
+  </body>
+</html>
