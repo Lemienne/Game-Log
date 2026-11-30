@@ -12,6 +12,8 @@ const errorHandler = require("./middleware/errorHandler");
 const authRouter = require("./routes/auth");
 const indexRouter = require("./routes/index");
 const accountRouter = require("./routes/account");
+const searchRouter = require("./routes/search");
+const gamesRouter = require("./routes/games");
 const prototypeRouter = require("./routes/prototype");
 
 const app = express();
@@ -48,6 +50,8 @@ app.use("/prototype", prototypeRouter);
 app.use(requireAuth);
 app.use("/", indexRouter);
 app.use("/account", accountRouter);
+app.use("/search", searchRouter);
+app.use("/games", gamesRouter);
 
 app.use(notFound);
 app.use(errorHandler);

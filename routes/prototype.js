@@ -57,20 +57,7 @@ router.get("/library/games", function (req, res) {
   });
 });
 
-router.get("/library/games/:gameId", function (req, res, next) {
-  const game = libraryGames.find((number) => String(number) === req.params.gameId);
-  if (!game) return next();
-
-  const { tab, selectedSort } = getLibraryListOptions(req.query);
-  res.render("library/page", {
-    title: `게임 타이틀 ${game}`, screen: "detail", game,
-    headerBack: req.query.from === "home" ? "/" : libraryListHref(tab, selectedSort),
-    showSearch: true, showHeaderMore: true,
-  });
-});
-
 const prototypeScreens = [
-  { path: "/search", title: "탐색", screen: "search", headerBack: BASE + "/library", showSearch: true, showHeaderMore: true },
   { path: "/queue", title: "리스트업", screen: "queue", headerLabel: "리스트업", showSearch: true },
   { path: "/journal", title: "기록", screen: "journal", headerLabel: "기록" },
   { path: "/stats", title: "게임 통계", screen: "stats", headerBack: BASE + "/account", showSearch: true, showHeaderMore: true },
