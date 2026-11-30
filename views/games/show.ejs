@@ -45,6 +45,7 @@
                 <div><dt>플레이 시간</dt><dd><%= myEntry.playtimeText %></dd></div>
                 <div class="game-detail-wide"><dt>플랫폼</dt><dd><%= myEntry.platformsText %></dd></div>
               </dl>
+              <a class="library-play-button game-edit-link" href="<%= myEntry.editHref %>">상태·플랫폼 수정</a>
             <% } else { %>
               <form class="game-add-form" action="/library" method="post">
                 <input type="hidden" name="game" value="<%= game.id %>">

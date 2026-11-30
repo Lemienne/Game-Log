@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content">
+      <%- include("../partials/flash") %>
+      <h1>라이브러리 항목 수정</h1>
+      <p class="library-subtitle"><%= gameTitle %></p>
+      <form class="library-edit-form" method="post" action="<%= formAction %>">
+        <%- include("../partials/formErrors") %>
+        <div class="login-fields">
+          <label>상태
+            <select name="status">
+              <% for (const option of statusOptions) { %>
+                <option value="<%= option.value %>" <% if (option.value === values.status) { %>selected<% } %>><%= option.label %></option>
+              <% } %>
+            </select>
+          </label>
+          <label class="library-edit-check">
+            <input type="checkbox" name="isFullyCompleted" <% if (values.isFullyCompleted) { %>checked<% } %>>
+            100% 완료
+          </label>
+        </div>
+        <p class="library-edit-note">위시리스트로 바꾸면 직접 등록한 플랫폼과 플레이 시간이 모두 지워집니다.</p>
+
+        <% if (steamRows.length > 0) { %>
+          <section class="library-section">
+            <h2>Steam에서 가져온 플랫폼</h2>
+            <p class="library-edit-note">Steam 동기화가 관리하므로 여기서 바꿀 수 없습니다.</p>
+            <ul class="library-edit-platforms">
+              <% for (const row of steamRows) { %>
+                <li>
+                  <span><%= row.label %></span>
+                  <span class="library-edit-readonly"><%= row.playtimeText %></span>
+                </li>
+              <% } %>
+            </ul>
+          </section>
+        <% } %>
+
+        <section class="library-section">
+          <h2>직접 등록한 플랫폼</h2>
+          <p class="library-edit-note">보유한 플랫폼을 고르고 플레이 시간을 분 단위로 입력하세요. 비워 두면 0분입니다.</p>
+          <ul class="library-edit-platforms">
+            <% for (const row of manualRows) { %>
+              <li>
+                <label class="library-edit-check">
+                  <input type="checkbox" name="platforms" value="<%= row.value %>" <% if (row.isChecked) { %>checked<% } %>>
+                  <%= row.label %>
+                </label>
+                <label class="library-edit-playtime">
+                  <span class="visually-hidden"><%= row.label %> 플레이 시간</span>
+                  <input type="number" name="<%= row.playtimeName %>" value="<%= row.playtimeText %>" min="0" step="1" inputmode="numeric">
+                  <span>분</span>
+                </label>
+              </li>
+            <% } %>
+          </ul>
+        </section>
+
+        <button class="library-play-button login-submit library-edit-submit" type="submit">저장</button>
+      </form>
+      <form class="library-delete-form" method="post" action="<%= deleteAction %>" data-confirm="이 게임을 라이브러리에서 삭제할까요? 일지·목표·리뷰도 함께 삭제됩니다.">
+        <button class="library-play-button library-delete-button" type="submit">라이브러리에서 삭제</button>
+      </form>
+    </main>
+    <%- include("../partials/foot") %>
+    <script src="/javascripts/confirm-delete.js" defer></script>
+  </body>
+</html>
