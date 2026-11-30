@@ -74,7 +74,6 @@ const prototypeScreens = [
   { path: "/queue", title: "리스트업", screen: "queue", headerLabel: "리스트업", showSearch: true },
   { path: "/journal", title: "기록", screen: "journal", headerLabel: "기록" },
   { path: "/stats", title: "게임 통계", screen: "stats", headerBack: BASE + "/account", showSearch: true, showHeaderMore: true },
-  { path: "/login", title: "로그인", screen: "login", headerLabel: "Game Log", headerHref: "/" },
 ];
 
 for (const { path, ...view } of prototypeScreens) {

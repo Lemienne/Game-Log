@@ -3,12 +3,22 @@ const express = require("express");
 const path = require("path");
 const logger = require("morgan");
 
+const env = require("./config/env");
 const connectDB = require("./config/db");
+const sessionMiddleware = require("./config/session");
 const setLocals = require("./middleware/setLocals");
+const requireAuth = require("./middleware/requireAuth");
+const authRouter = require("./routes/auth");
 const indexRouter = require("./routes/index");
+const accountRouter = require("./routes/account");
 const prototypeRouter = require("./routes/prototype");
 
 const app = express();
+
+// 운영(Vercel)에서는 프록시 뒤에 있으므로 secure 쿠키를 위해 프록시를 신뢰한다
+if (env.nodeEnv === "production") {
+  app.set("trust proxy", 1);
+}
 
 // view engine setup
 app.set("views", path.join(__dirname, "views"));
@@ -18,7 +28,7 @@ app.use(logger("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
-app.use(setLocals);
+app.use(sessionMiddleware);
 
 // 라우터 전에 DB 연결 대기 (실패 시 에러 핸들러로 전달)
 app.use(async (req, res, next) => {
@@ -26,8 +36,17 @@ app.use(async (req, res, next) => {
   next();
 });
 
-app.use("/", indexRouter);
+// 현재 사용자를 DB에서 찾으므로 DB 연결 대기 뒤에 둔다
+app.use(setLocals);
+
+// 로그인 없이 열 수 있는 경로
+app.use("/", authRouter);
 app.use("/prototype", prototypeRouter);
+
+// 이 아래 경로는 모두 로그인이 필요하다
+app.use(requireAuth);
+app.use("/", indexRouter);
+app.use("/account", accountRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
