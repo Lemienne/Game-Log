@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content">
+      <%- include("../partials/flash") %>
+      <h1>탐색</h1>
+      <form class="search-form" action="/search" method="get" role="search">
+        <button class="search-form-submit" type="submit" aria-label="검색">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true">
+            <circle cx="10.6" cy="10.6" r="8.5"/>
+            <path d="m16.7 16.7 5.5 5.5"/>
+          </svg>
+        </button>
+        <input type="search" name="q" value="<%= keyword %>" aria-label="게임 제목 검색" placeholder="게임 제목 검색">
+      </form>
+
+      <% if (errorMessage) { %>
+        <p class="search-message" role="alert"><%= errorMessage %></p>
+      <% } else if (!keyword) { %>
+        <p class="search-message">찾고 싶은 게임의 제목을 입력하세요.</p>
+      <% } else if (games.length === 0) { %>
+        <p class="search-message">"<%= keyword %>"에 대한 검색 결과가 없습니다.</p>
+      <% } else { %>
+        <section class="library-section">
+          <h2>검색 결과 <%= games.length %>개</h2>
+          <ul class="search-results">
+            <% for (const game of games) { %>
+              <li>
+                <a class="search-result" href="/games/igdb/<%= game.igdbId %>">
+                  <% if (game.coverUrl) { %>
+                    <img class="library-poster search-result-cover" src="<%= game.coverUrl %>" alt="" width="90" height="128" loading="lazy">
+                  <% } else { %>
+                    <span class="poster-placeholder library-poster search-result-cover">커버 없음</span>
+                  <% } %>
+                  <span>
+                    <%= game.title %>
+                    <% if (game.releaseYear) { %>
+                      <small><%= game.releaseYear %></small>
+                    <% } %>
+                  </span>
+                </a>
+              </li>
+            <% } %>
+          </ul>
+        </section>
+      <% } %>
+    </main>
+    <%- include("../partials/foot") %>
+  </body>
+</html>
