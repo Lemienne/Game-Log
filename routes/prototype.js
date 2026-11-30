@@ -5,7 +5,6 @@ const router = express.Router();
 const BASE = "/prototype";
 
 const prototypeScreens = [
-  { path: "/journal", title: "기록", screen: "journal", headerLabel: "기록" },
   { path: "/stats", title: "게임 통계", screen: "stats", headerBack: "/account", showSearch: true, showHeaderMore: true },
 ];
 
