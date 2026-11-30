@@ -480,12 +480,6 @@ body {
   content: "";
 }
 
-.library-menu-icon {
-  width: 24px;
-  height: 24px;
-  fill: currentColor;
-}
-
 .library-section {
   margin-top: 24px;
 }
@@ -546,55 +540,6 @@ body {
   font-size: 12px;
 }
 
-.library-sort {
-  position: relative;
-  color: var(--accent);
-}
-
-.library-sort summary {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  cursor: pointer;
-  list-style: none;
-}
-
-.library-sort summary::-webkit-details-marker {
-  display: none;
-}
-
-.library-sort[open] summary svg {
-  transform: rotate(180deg);
-}
-
-.library-sort .library-sort-options {
-  position: absolute;
-  z-index: 2;
-  inset: calc(100% + 8px) 0 auto auto;
-  min-width: 144px;
-  padding: 6px;
-  border: 1px solid var(--library-line);
-  border-radius: 14px;
-  background: rgb(30 30 34 / 78%);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 38%);
-  color: var(--text);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
-  backdrop-filter: blur(16px) saturate(145%);
-}
-
-.library-sort-options a {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding: 8px var(--space-md);
-  border-radius: 8px;
-  font-size: 13px;
-}
-
-.library-sort-options a:is(:hover, :focus-visible, [aria-current="true"]) {
-  background: rgb(255 255 255 / 16%);
-}
-
 .library-game-row {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr) auto;
@@ -615,9 +560,78 @@ body {
   margin-top: 4px;
 }
 
-.library-row-more {
+.library-row-status {
+  color: var(--accent);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.library-cover {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.library-subtitle {
+  margin: var(--space-sm) 0 24px;
   color: var(--library-meta);
-  letter-spacing: 4px;
+  font-size: 14px;
+}
+
+.library-filter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.library-filter :is(select, input) {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--library-line);
+  border-radius: 10px;
+  background: var(--library-surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.library-filter input::placeholder {
+  color: var(--library-meta);
+}
+
+.library-filter-search {
+  grid-column: 1 / -1;
+}
+
+.library-filter-submit {
+  grid-column: 1 / -1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.library-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-md);
+  padding: 24px 0;
+  color: var(--library-meta);
+  font-size: 14px;
+}
+
+.library-empty p {
+  margin: 0;
+}
+
+.library-content .library-empty-link {
+  color: var(--accent);
 }
 
 .library-detail-hero {
@@ -729,15 +743,15 @@ body {
   font-size: 14px;
 }
 
-.prototype-order {
+.queue-order {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.prototype-order-row {
+.queue-order-row {
   display: grid;
-  grid-template-columns: 26px 48px minmax(0, 1fr) auto;
+  grid-template-columns: 26px 48px minmax(0, 1fr);
   align-items: center;
   gap: var(--space-md);
   padding: 12px 0;
@@ -745,16 +759,16 @@ body {
   font-size: 14px;
 }
 
-.prototype-order-row strong {
+.queue-order-row strong {
   color: var(--accent);
   font-size: 20px;
 }
 
-.prototype-order-row .library-poster {
+.queue-order-row .library-poster {
   font-size: 10px;
 }
 
-.prototype-order-row small {
+.queue-order-row small {
   display: block;
   margin-top: 4px;
 }
@@ -1058,6 +1072,26 @@ body {
 
   .library-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .library-filter {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr) auto;
+  }
+
+  .library-filter-search,
+  .library-filter-submit {
+    grid-column: auto;
+  }
+
+  .library-filter-submit {
+    padding: 0 24px;
+  }
+
+  .library-game-list,
+  .queue-order {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
   }
 
   .library-detail-hero .library-poster {

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content">
+      <%- include("../partials/flash") %>
+      <h1>다음에 플레이할 게임</h1>
+      <p class="library-subtitle">"예정"으로 표시한 게임을 추가한 순서대로 보여 줍니다.</p>
+      <% if (items.length === 0) { %>
+        <div class="library-empty">
+          <p>아직 "예정"으로 표시한 게임이 없습니다. 라이브러리에서 다음에 플레이할 게임을 골라 보세요.</p>
+          <a class="library-empty-link" href="/library">라이브러리로 가기</a>
+        </div>
+      <% } else { %>
+        <ol class="queue-order">
+          <% for (const [index, item] of items.entries()) { %>
+            <li>
+              <a class="queue-order-row" href="<%= item.href %>">
+                <strong><%= index + 1 %></strong>
+                <%- include("../partials/gameCover", { coverUrl: item.coverUrl }) %>
+                <span>
+                  <%= item.title %>
+                  <% if (item.detailText) { %>
+                    <small><%= item.detailText %></small>
+                  <% } %>
+                </span>
+              </a>
+            </li>
+          <% } %>
+        </ol>
+      <% } %>
+    </main>
+    <%- include("../partials/foot") %>
+  </body>
+</html>
