@@ -36,6 +36,9 @@ const SYNC_STATUSES = ["ok", "private_or_empty", "error"];
 // 게임 메타데이터 출처
 const METADATA_SOURCES = ["igdb", "steam"];
 
+// 비밀번호 최소 길이 (스키마에는 해시만 있어 컨트롤러에서 검사)
+const PASSWORD_MIN_LENGTH = 8;
+
 module.exports = {
   STATUSES,
   STATUS_LABELS,
@@ -44,4 +47,5 @@ module.exports = {
   OWNERSHIP_SOURCES,
   SYNC_STATUSES,
   METADATA_SOURCES,
+  PASSWORD_MIN_LENGTH,
 };
