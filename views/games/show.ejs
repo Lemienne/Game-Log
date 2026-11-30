@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content">
+      <%- include("../partials/flash") %>
+      <div class="game-detail">
+        <div class="library-detail-hero">
+          <% if (game.coverUrl) { %>
+            <img class="library-poster game-detail-cover" src="<%= game.coverUrl %>" alt="<%= game.title %> 커버" width="264" height="374">
+          <% } else { %>
+            <div class="poster-placeholder library-poster">커버 없음</div>
+          <% } %>
+          <h1><%= game.title %></h1>
+        </div>
+
+        <div class="game-detail-body">
+          <dl class="library-detail-facts">
+            <div><dt>출시일</dt><dd><%= game.releaseDateText %></dd></div>
+            <div><dt>장르</dt><dd><%= game.genresText %></dd></div>
+            <% if (game.developersText) { %>
+              <div><dt>개발사</dt><dd><%= game.developersText %></dd></div>
+            <% } %>
+            <% if (game.publishersText) { %>
+              <div><dt>배급사</dt><dd><%= game.publishersText %></dd></div>
+            <% } %>
+            <div class="game-detail-wide"><dt>플랫폼</dt><dd><%= game.platformsText %></dd></div>
+          </dl>
+
+          <section class="game-detail-section">
+            <h2>소개</h2>
+            <% if (game.summary) { %>
+              <p class="game-detail-summary"><%= game.summary %></p>
+            <% } else { %>
+              <p class="game-detail-summary">소개 정보가 없습니다.</p>
+            <% } %>
+          </section>
+
+          <section class="game-detail-section">
+            <h2>내 라이브러리</h2>
+            <% if (myEntry) { %>
+              <dl class="library-detail-facts">
+                <div><dt>내 상태</dt><dd><%= myEntry.statusLabel %></dd></div>
+                <div><dt>플레이 시간</dt><dd><%= myEntry.playtimeText %></dd></div>
+                <div class="game-detail-wide"><dt>플랫폼</dt><dd><%= myEntry.platformsText %></dd></div>
+              </dl>
+            <% } else { %>
+              <form class="game-add-form" action="/library" method="post">
+                <input type="hidden" name="game" value="<%= game.id %>">
+                <div class="game-add-fields">
+                  <label>상태
+                    <select name="status">
+                      <% for (const option of statusOptions) { %>
+                        <option value="<%= option.value %>" <%= option.value === defaultStatus ? "selected" : "" %>><%= option.label %></option>
+                      <% } %>
+                    </select>
+                  </label>
+                  <label>플랫폼
+                    <select name="platform">
+                      <% for (const option of platformOptions) { %>
+                        <option value="<%= option.value %>"><%= option.label %></option>
+                      <% } %>
+                    </select>
+                  </label>
+                </div>
+                <button class="library-play-button game-add-submit" type="submit">라이브러리에 추가</button>
+              </form>
+            <% } %>
+          </section>
+        </div>
+      </div>
+    </main>
+    <%- include("../partials/foot") %>
+  </body>
+</html>
