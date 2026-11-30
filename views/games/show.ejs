@@ -69,6 +69,18 @@
               </form>
             <% } %>
           </section>
+
+          <% if (myEntry) { %>
+            <section class="game-detail-section" id="records">
+              <h2>내 기록</h2>
+              <nav class="library-segments" aria-label="내 기록">
+                <% for (const link of tabLinks) { %>
+                  <a href="<%= link.href %>" <% if (link.isCurrent) { %>class="library-segment-current" aria-current="page"<% } %>><%= link.label %></a>
+                <% } %>
+              </nav>
+              <%- include("tabs/" + tab) %>
+            </section>
+          <% } %>
         </div>
       </div>
     </main>
