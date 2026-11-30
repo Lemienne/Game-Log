@@ -9,17 +9,14 @@ const navigation = [
 const sectionsWithoutNavigation = new Set(["/login", "/signup", "/register"]);
 
 function setLocals(req, res, next) {
-  const pathname = req.path.replace(/\/+$/, "").toLowerCase() || "/";
+  // 예시 화면(/prototype/...)도 실제 경로처럼 메뉴를 표시한다
+  const pathname =
+    req.path.replace(/\/+$/, "").toLowerCase().replace(/^\/prototype(?=\/|$)/, "") || "/";
   const section = "/" + pathname.split("/")[1];
 
   res.locals.navigation = navigation;
   const navigationSection = section === "/search" ? "/library" : section;
   res.locals.currentSection = navigation.find(({ path }) => path === navigationSection);
-  const avatarUrl = req.user?.profile?.avatarUrl;
-  res.locals.accountAvatarUrl =
-    typeof avatarUrl === "string" && /^(?:https?:\/\/|\/(?![/\\]))/i.test(avatarUrl)
-      ? avatarUrl
-      : null;
   // A route can also pass showNavigation: false when rendering its view.
   res.locals.showNavigation = !sectionsWithoutNavigation.has(section);
   res.locals.showSearch = false;

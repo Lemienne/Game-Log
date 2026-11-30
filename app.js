@@ -6,6 +6,7 @@ const logger = require("morgan");
 const connectDB = require("./config/db");
 const setLocals = require("./middleware/setLocals");
 const indexRouter = require("./routes/index");
+const prototypeRouter = require("./routes/prototype");
 
 const app = express();
 
@@ -14,10 +15,10 @@ app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");
 
 app.use(logger("dev"));
-app.use(setLocals);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
+app.use(setLocals);
 
 // 라우터 전에 DB 연결 대기 (실패 시 에러 핸들러로 전달)
 app.use(async (req, res, next) => {
@@ -26,6 +27,7 @@ app.use(async (req, res, next) => {
 });
 
 app.use("/", indexRouter);
+app.use("/prototype", prototypeRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
