@@ -71,6 +71,7 @@ function buildMyEntry(userGame) {
   }
 
   return {
+    editHref: "/library/" + userGame._id + "/edit",
     statusLabel: STATUS_LABELS[userGame.status],
     platformsText: platformLabels.length > 0 ? platformLabels.join(", ") : "없음",
     playtimeText: formatPlaytime(userGame.totalPlaytimeMinutes),

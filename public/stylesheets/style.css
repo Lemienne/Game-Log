@@ -841,6 +841,12 @@ body {
   background: var(--brand);
 }
 
+.game-edit-link {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
 .playing-details h3 {
   font-size: 14px;
 }
@@ -1160,6 +1166,103 @@ body {
   margin: 0;
 }
 
+.library-edit-form .login-fields {
+  margin-bottom: var(--space-sm);
+}
+
+.library-edit-form select {
+  width: 100%;
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.library-edit-form option {
+  background: var(--library-surface);
+}
+
+.library-content .library-edit-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.library-edit-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.library-edit-note {
+  margin: 0 0 var(--space-md);
+  color: var(--library-meta);
+  font-size: 12px;
+}
+
+.library-edit-form h2 {
+  margin-bottom: var(--space-sm);
+  font-size: 16px;
+}
+
+.library-edit-platforms {
+  border-top: 1px solid var(--library-line);
+}
+
+.library-edit-platforms li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  gap: var(--space-md);
+  border-bottom: 1px solid var(--library-line);
+  font-size: 14px;
+}
+
+.library-edit-readonly {
+  color: var(--library-meta);
+}
+
+.library-edit-playtime {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--library-meta);
+  font-size: 13px;
+}
+
+.library-edit-playtime input {
+  width: 88px;
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--library-line);
+  border-radius: 10px;
+  background: var(--library-surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: right;
+}
+
+.library-edit-submit {
+  margin-top: 24px;
+}
+
+.library-delete-form {
+  margin-top: var(--space-md);
+}
+
+.library-delete-button {
+  border-color: var(--error);
+  color: var(--error);
+}
+
 /* 데스크톱(1024px 이상): 본문을 가운데 고정 폭으로 두고, 하단 바는 기존처럼 가운데 480px */
 @media (min-width: 1024px) {
   :root {
@@ -1198,6 +1301,11 @@ body {
 
   .library-detail-hero .library-poster {
     width: 236px;
+  }
+
+  .library-edit-form,
+  .library-delete-form {
+    max-width: 560px;
   }
 
   .library-content .search-results {
