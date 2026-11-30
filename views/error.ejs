@@ -1,13 +1,23 @@
+<%
+  const hasNavigation = Boolean(locals.showNavigation && locals.navigation);
+  const pageTitle = locals.title || "오류";
+  const statusCode = locals.status || 500;
+  const errorMessage = locals.message || "오류가 발생했습니다.";
+  const errorStack = locals.stack || "";
+%>
 <!DOCTYPE html>
 <html lang="ko">
-  <%- include("partials/head") %>
-  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+  <%- include("partials/head", { title: pageTitle }) %>
+  <body class="<%= hasNavigation ? 'has-navigation' : '' %>">
     <%- include("partials/header") %>
-    <main class="page-content">
-      <h1><%= message %></h1>
-      <h2><%= error.status %></h2>
-      <pre class="error-stack"><%= error.stack %></pre>
+    <main class="page-content error-page">
+      <p class="error-status"><%= statusCode %></p>
+      <h1 class="error-message"><%= errorMessage %></h1>
+      <a class="error-home-link" href="/">홈으로 돌아가기</a>
+      <% if (errorStack) { %>
+        <pre class="error-stack"><%= errorStack %></pre>
+      <% } %>
     </main>
-    <%- include("partials/foot") %>
+    <%- include("partials/foot", { showNavigation: hasNavigation }) %>
   </body>
 </html>
