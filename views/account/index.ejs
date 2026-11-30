@@ -9,6 +9,33 @@
         <span class="account-profile-avatar" aria-hidden="true"><%= avatarInitial %></span>
         <div><h1><%= nickname %></h1><small><%= email %></small></div>
       </section>
+      <section class="library-section">
+        <h2>Steam 연동</h2>
+        <div class="prototype-panel account-steam">
+          <% if (isSteamLinked) { %>
+            <p class="account-steam-status" data-state="connected">
+              <span aria-hidden="true">●</span> Steam 연결됨
+            </p>
+            <p><%= steamDisplayName %></p>
+            <small>연결을 해제해도 가져온 게임과 기록은 그대로 남아 있습니다.</small>
+            <form action="/steam/unlink" method="post">
+              <button class="library-play-button" type="submit">연결 해제</button>
+            </form>
+          <% } else { %>
+            <p class="account-steam-status" data-state="unregistered">
+              <span aria-hidden="true">●</span> Steam 계정을 연동해주세요
+            </p>
+            <small>Steam 로그인은 Steam 사이트에서 진행되며, GameLog는 Steam 비밀번호를 받지 않습니다.</small>
+            <small>연결하면 SteamID, Steam 닉네임, 보유 게임, 플레이 시간을 저장합니다.</small>
+            <a class="account-steam-sign-in" href="/steam/link">
+              <img src="/images/steam-sign-in.png" alt="Steam으로 로그인" width="180" height="35">
+            </a>
+          <% } %>
+        </div>
+      </section>
+      <ul class="library-menu account-menu">
+        <li><a class="library-menu-entry" href="/library">라이브러리 관리</a></li>
+      </ul>
       <form action="/logout" method="post">
         <button class="library-play-button account-logout" type="submit">로그아웃</button>
       </form>

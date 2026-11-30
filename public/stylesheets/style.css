@@ -5,6 +5,7 @@
   --muted: #d5d5d5;
   --accent: #35b1f5;
   --error: #ff646c;
+  --success: #31ce7a;
   --brand: #502bb9;
   --nav-surface: rgb(255 255 255 / 5%);
   --nav-edge: rgb(255 255 255 / 48%);
@@ -1030,7 +1031,11 @@ body {
 }
 
 .account-steam-status[data-state="connected"] {
-  color: var(--prototype-green);
+  color: var(--success);
+}
+
+.account-steam-sign-in {
+  justify-self: start;
 }
 
 .account-steam .library-play-button {

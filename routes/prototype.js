@@ -6,7 +6,7 @@ const BASE = "/prototype";
 
 const prototypeScreens = [
   { path: "/journal", title: "기록", screen: "journal", headerLabel: "기록" },
-  { path: "/stats", title: "게임 통계", screen: "stats", headerBack: BASE + "/account", showSearch: true, showHeaderMore: true },
+  { path: "/stats", title: "게임 통계", screen: "stats", headerBack: "/account", showSearch: true, showHeaderMore: true },
 ];
 
 for (const { path, ...view } of prototypeScreens) {
@@ -14,15 +14,5 @@ for (const { path, ...view } of prototypeScreens) {
     res.render("prototype/page", { headerHref: BASE + path, ...view });
   });
 }
-
-router.get("/account", function (req, res) {
-  // Steam 연결 여부는 steam.steamId 유무로 판단한다 (models/User.js)
-  const steamState = req.user?.steam?.steamId ? "connected" : "unregistered";
-
-  res.render("prototype/page", {
-    title: "계정", screen: "account", headerLabel: "계정",
-    headerHref: BASE + "/account", steamState,
-  });
-});
 
 module.exports = router;
