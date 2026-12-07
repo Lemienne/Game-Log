@@ -1015,7 +1015,7 @@ body {
 }
 
 .stats-genre:nth-of-type(3) {
-  --genre-color: var(--accent);
+  --genre-color: var(--success);
 }
 
 .stats-genre > div:first-child {
