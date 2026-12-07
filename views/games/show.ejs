@@ -5,10 +5,13 @@
     <%- include("../partials/header") %>
     <main class="page-content library-content">
       <%- include("../partials/flash") %>
+      <% if (locals.showingCachedGame) { %>
+        <p class="flash-message" role="status">최신 게임 정보를 가져오지 못해 저장된 정보를 표시합니다.</p>
+      <% } %>
       <div class="game-detail">
         <div class="library-detail-hero">
           <% if (game.coverUrl) { %>
-            <img class="library-poster game-detail-cover" src="<%= game.coverUrl %>" alt="<%= game.title %> 커버" width="264" height="374">
+            <img class="library-poster game-detail-cover" data-cover-fallback src="<%= game.coverUrl %>" alt="<%= game.title %> 커버" width="264" height="374">
           <% } else { %>
             <div class="poster-placeholder library-poster">커버 없음</div>
           <% } %>
@@ -37,7 +40,7 @@
             <% } %>
           </section>
 
-          <section class="game-detail-section">
+          <section class="game-detail-section" id="my-library">
             <h2>내 라이브러리</h2>
             <% if (myEntry) { %>
               <dl class="library-detail-facts">
@@ -104,6 +107,11 @@
             <% } else { %>
               <div class="library-empty">
                 <p>다른 사용자의 공개 리뷰가 아직 없습니다.</p>
+                <% if (myEntry) { %>
+                  <a class="library-empty-link" href="/games/<%= game.id %>?tab=review#records">내 리뷰 관리</a>
+                <% } else { %>
+                  <a class="library-empty-link" href="#my-library">리뷰를 남기려면 라이브러리에 추가하기</a>
+                <% } %>
               </div>
             <% } %>
           </section>

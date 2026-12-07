@@ -1,5 +1,5 @@
 <% if (coverUrl) { %>
-  <img class="library-poster library-cover" src="<%= coverUrl %>" alt="" loading="lazy">
+  <img class="library-poster library-cover" data-cover-fallback src="<%= coverUrl %>" alt="" loading="lazy">
 <% } else { %>
   <span class="poster-placeholder library-poster" aria-hidden="true">커버 없음</span>
 <% } %>

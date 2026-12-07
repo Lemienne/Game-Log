@@ -157,9 +157,9 @@ async function getByIgdbId(igdbId) {
 }
 
 // 받은 지 7일이 지난 게임 정보를 IGDB에서 다시 받는다. 실패하면 기존 값을 그대로 쓴다
-async function refreshIfStale(game) {
-  const age = Date.now() - game.metadataFetchedAt.getTime();
-  if (!game.igdbId || age < CACHE_MAX_AGE_MS) {
+async function refreshIfStale(game, { onRefreshFailed } = {}) {
+  const fetchedAt = game.metadataFetchedAt?.getTime();
+  if (!game.igdbId || (fetchedAt && Date.now() - fetchedAt < CACHE_MAX_AGE_MS)) {
     return game;
   }
 
@@ -167,6 +167,10 @@ async function refreshIfStale(game) {
   try {
     fields = await fetchGameFields(game.igdbId);
   } catch (error) {
+    if (error.status !== 502 && error.status !== 404) {
+      throw error;
+    }
+    onRefreshFailed?.();
     return game;
   }
 

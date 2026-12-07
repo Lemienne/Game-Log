@@ -4,7 +4,7 @@ const KOREA_TIME_OFFSET_MS = 9 * 60 * 60 * 1000; // 한국 시간은 UTC+9
 const NEVER_SYNCED_TEXT = "아직 동기화하지 않았습니다";
 
 const LAST_SYNC_STATUS_TEXTS = {
-  private_or_empty: "보유 게임을 받지 못했습니다. Steam 프로필에서 \"게임 세부 정보\"를 공개로 바꿔 주세요.",
+  private_or_empty: "Steam에서 보유 게임을 받지 못했습니다. 보유 게임이 있다면 Steam 프로필의 \"게임 세부 정보\"를 공개로 바꾼 뒤 다시 동기화해 주세요.",
   error: "마지막 동기화가 실패했습니다. 잠시 후 다시 시도해 주세요.",
 };
 
