@@ -39,6 +39,9 @@ const METADATA_SOURCES = ["igdb", "steam"];
 // 비밀번호 최소 길이 (스키마에는 해시만 있어 컨트롤러에서 검사)
 const PASSWORD_MIN_LENGTH = 8;
 
+// IGDB 게임 현지화 지역: 한국(ko-KR)
+const IGDB_KOREA_REGION = 2;
+
 module.exports = {
   STATUSES,
   STATUS_LABELS,
@@ -48,4 +51,5 @@ module.exports = {
   SYNC_STATUSES,
   METADATA_SOURCES,
   PASSWORD_MIN_LENGTH,
+  IGDB_KOREA_REGION,
 };
