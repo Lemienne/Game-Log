@@ -1,6 +1,7 @@
 const createError = require("http-errors");
 const JournalEntry = require("../models/JournalEntry");
 const Game = require("../models/Game");
+const goalController = require("./goalController");
 
 // 서버가 UTC로 돌아도 "오늘"은 한국 시간 날짜로 정한다
 const KOREA_TIME_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -198,15 +199,17 @@ function renderEditForm(res, status, entry, game, values, errors) {
 }
 
 async function index(req, res) {
-  const entries = await JournalEntry.find({ user: req.user._id })
-    .sort({ playedOn: -1, createdAt: -1 })
-    .populate("game");
+  const [entries, goals] = await Promise.all([
+    JournalEntry.find({ user: req.user._id }).sort({ playedOn: -1, createdAt: -1 }).populate("game"),
+    goalController.buildPendingGoals(req.user._id),
+  ]);
 
   res.render("journal/index", {
     title: "기록",
     headerLabel: "기록",
     headerHref: "/journal",
     entries: buildRecordItems(entries),
+    goals,
   });
 }
 

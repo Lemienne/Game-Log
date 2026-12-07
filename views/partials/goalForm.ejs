@@ -1,0 +1,9 @@
+<form class="library-edit-form journal-form" method="post" action="<%= formAction %>">
+  <%- include("formErrors", { errors }) %>
+  <div class="login-fields">
+    <label>새 목표
+      <input type="text" name="text" value="<%= values.text %>" maxlength="200" required>
+    </label>
+  </div>
+  <button class="library-play-button login-submit" type="submit">목표 추가</button>
+</form>
