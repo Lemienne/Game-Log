@@ -2,7 +2,7 @@
 const goalMessage = document.querySelector("[data-goal-message]");
 const toggleForms = document.querySelectorAll("[data-goal-toggle]");
 
-const FAILED_TEXT = "목표 상태를 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.";
+const GOAL_TOGGLE_FAILED_TEXT = "목표 상태를 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
 // 서버가 돌려준 완료 상태를 숨은 값, 버튼, 상태 글자, 안내 문구에 반영한다
 function showDoneState(form, button, isDone) {
@@ -50,7 +50,7 @@ async function toggleGoal(form) {
     }
     showDoneState(form, button, result.isDone);
   } catch (error) {
-    goalMessage.textContent = FAILED_TEXT;
+    goalMessage.textContent = GOAL_TOGGLE_FAILED_TEXT;
   } finally {
     button.disabled = false;
   }
