@@ -31,6 +31,7 @@ async function index(req, res) {
     title: "탐색",
     headerBack: "/library",
     keyword,
+    isKoreanSearch: gameCatalog.hasHangul(keyword),
     games,
     errorMessage,
   });

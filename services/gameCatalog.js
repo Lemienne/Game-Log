@@ -1,5 +1,6 @@
 const createError = require("http-errors");
 
+const { IGDB_KOREA_REGION } = require("../config/constants");
 const Game = require("../models/Game");
 const igdbClient = require("./igdbClient");
 
@@ -8,6 +9,8 @@ const GAME_FIELDS =
   "involved_companies.company.name, involved_companies.developer, involved_companies.publisher";
 const SEARCH_GAME_TYPES = "0,8,9"; // 본편, 리메이크, 리마스터
 const SEARCH_LIMIT = 20;
+const LOCALIZED_SEARCH_FIELDS = "game_localizations.name, game_localizations.region";
+const LOCALIZED_FILTER_LIMIT = 20;
 const IGDB_IMAGE_BASE_URL = "https://images.igdb.com/igdb/image/upload";
 const IGDB_QUERY_LIMIT = 500; // IGDB 쿼리당 최대 건수
 const IGDB_STEAM_SOURCE = 1; // external_games의 external_game_source에서 Steam
@@ -83,6 +86,96 @@ function getCoverUrl(game, size) {
   return null;
 }
 
+function hasHangul(value) {
+  return /\p{Script=Hangul}/u.test(value);
+}
+
+function compactTitle(value) {
+  return value.normalize("NFC").toLowerCase().replace(/\s+/gu, "");
+}
+
+// 제한된 후보에서 공백을 무시하고 비교해 제목이 가까운 순으로 정렬한다
+async function searchKoreanTitle(searchTerm) {
+  const compactTerm = compactTitle(searchTerm);
+  const characters = [...new Set(compactTerm.match(/[\p{L}\p{N}]/gu) || [])].slice(0, LOCALIZED_FILTER_LIMIT);
+  if (characters.length === 0) {
+    return [];
+  }
+
+  // 한 글자씩 찾으면 제목과 검색어의 띄어쓰기 위치가 달라도 후보에 들어온다
+  const conditions = characters.map((character) => 'name ~ *"' + character + '"*');
+  const localizationBody =
+    "fields game, name; where region = " + IGDB_KOREA_REGION +
+    " & " + conditions.join(" & ") + "; limit " + IGDB_QUERY_LIMIT + ";";
+  const localizations = await igdbClient.query("game_localizations", localizationBody);
+  const matches = [];
+  for (const localization of localizations) {
+    if (!Number.isSafeInteger(localization.game) || localization.game <= 0 ||
+        typeof localization.name !== "string") {
+      continue;
+    }
+    const compactName = compactTitle(localization.name);
+    const index = compactName.indexOf(compactTerm);
+    if (index >= 0) {
+      let rank = 2;
+      if (compactName === compactTerm) {
+        rank = 0;
+      } else if (index === 0) {
+        rank = 1;
+      }
+      matches.push({
+        igdbId: localization.game,
+        localizedTitle: localization.name,
+        rank,
+      });
+    }
+  }
+  matches.sort((a, b) => a.rank - b.rank);
+
+  const titlesById = new Map();
+  for (const match of matches) {
+    if (!titlesById.has(match.igdbId)) {
+      titlesById.set(match.igdbId, match.localizedTitle);
+    }
+  }
+  const ids = [...titlesById.keys()];
+  if (ids.length === 0) {
+    return [];
+  }
+
+  const gameBody =
+    "fields " + GAME_FIELDS + "; where id = (" + ids.join(",") + ") & game_type = (" +
+    SEARCH_GAME_TYPES + "); limit " + ids.length + ";";
+  const games = await igdbClient.query("games", gameBody);
+  const gamesById = new Map(games.map((game) => [game.id, game]));
+  const results = [];
+  for (const igdbId of ids) {
+    const game = gamesById.get(igdbId);
+    if (game) {
+      results.push(toSearchResult(game, titlesById.get(igdbId)));
+    }
+    if (results.length === SEARCH_LIMIT) {
+      break;
+    }
+  }
+  return results;
+}
+
+function toSearchResult(igdbGame, localizedTitle) {
+  const fields = toGameFields(igdbGame);
+  let releaseYear = null;
+  if (fields.firstReleaseDate) {
+    releaseYear = fields.firstReleaseDate.getUTCFullYear();
+  }
+  return {
+    igdbId: fields.igdbId,
+    title: fields.title,
+    localizedTitle: localizedTitle && localizedTitle !== fields.title ? localizedTitle : null,
+    coverUrl: getCoverUrl(fields, "cover_small"),
+    releaseYear: releaseYear,
+  };
+}
+
 // 제목으로 IGDB를 검색해 화면용 결과를 돌려준다. DB에는 저장하지 않는다
 async function search(keyword) {
   if (typeof keyword !== "string") {
@@ -95,28 +188,21 @@ async function search(keyword) {
     return [];
   }
 
+  if (hasHangul(searchTerm)) {
+    return searchKoreanTitle(searchTerm);
+  }
+
   const body =
-    'search "' + searchTerm + '"; fields ' + GAME_FIELDS + "; " +
+    'search "' + searchTerm + '"; fields ' + GAME_FIELDS + ", " + LOCALIZED_SEARCH_FIELDS + "; " +
     "where game_type = (" + SEARCH_GAME_TYPES + "); limit " + SEARCH_LIMIT + ";";
   const igdbGames = await igdbClient.query("games", body);
 
-  const results = [];
-  for (const igdbGame of igdbGames) {
-    const fields = toGameFields(igdbGame);
-
-    let releaseYear = null;
-    if (fields.firstReleaseDate) {
-      releaseYear = fields.firstReleaseDate.getUTCFullYear();
-    }
-
-    results.push({
-      igdbId: fields.igdbId,
-      title: fields.title,
-      coverUrl: getCoverUrl(fields, "cover_small"),
-      releaseYear: releaseYear,
-    });
-  }
-  return results;
+  return igdbGames.map((game) => {
+    const title = (game.game_localizations || []).find((item) => (
+      item.region === IGDB_KOREA_REGION && typeof item.name === "string" && item.name
+    ));
+    return toSearchResult(game, title ? title.name : null);
+  });
 }
 
 // IGDB에서 게임 하나를 받아 Game 필드로 돌려준다
@@ -328,4 +414,4 @@ async function getBySteamApps(apps) {
   return gamesByAppId;
 }
 
-module.exports = { search, getByIgdbId, getBySteamApps, refreshIfStale, toGameFields, getCoverUrl };
+module.exports = { search, hasHangul, getByIgdbId, getBySteamApps, refreshIfStale, toGameFields, getCoverUrl };

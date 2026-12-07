@@ -21,7 +21,7 @@
       <% } else if (!keyword) { %>
         <p class="search-message">찾고 싶은 게임의 제목을 입력하세요.</p>
       <% } else if (games.length === 0) { %>
-        <p class="search-message">"<%= keyword %>"에 대한 검색 결과가 없습니다.</p>
+        <p class="search-message">"<%= keyword %>"에 대한 검색 결과가 없습니다.<% if (isKoreanSearch) { %> 영어 제목으로 검색해 보세요.<% } %></p>
       <% } else { %>
         <section class="library-section">
           <h2>검색 결과 <%= games.length %>개</h2>
@@ -36,6 +36,9 @@
                   <% } %>
                   <span>
                     <%= game.title %>
+                    <% if (game.localizedTitle) { %>
+                      <small lang="ko"><%= game.localizedTitle %></small>
+                    <% } %>
                     <% if (game.releaseYear) { %>
                       <small><%= game.releaseYear %></small>
                     <% } %>
