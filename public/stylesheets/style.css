@@ -649,6 +649,8 @@ img.home-cover {
 }
 
 .library-empty .library-empty-link {
+  margin-block: calc(-1 * var(--space-sm));
+  padding-block: var(--space-sm);
   color: var(--accent);
   text-decoration: none;
 }
@@ -746,7 +748,8 @@ img.home-cover {
   display: grid;
   flex: none;
   place-items: center;
-  padding: 0;
+  margin: calc(-1 * var(--space-md));
+  padding: var(--space-md);
   border: 0;
   background: transparent;
   color: inherit;
@@ -946,6 +949,8 @@ img.home-cover {
 }
 
 .library-content .journal-entry-meta a {
+  margin: 0 calc(-1 * var(--space-sm));
+  padding: var(--space-md) var(--space-sm);
   color: var(--accent);
 }
 
