@@ -171,7 +171,7 @@ async function show(req, res) {
   if (!cachedGame) {
     throw createError(404, GAME_NOT_FOUND_MESSAGE);
   }
-  const game = await gameCatalog.refreshIfStale(cachedGame);
+  const { game, refreshFailed } = await gameCatalog.refreshIfStale(cachedGame);
   const userGame = await UserGame.findOne({ user: req.user._id, game: game._id });
 
   const { statusOptions, platformOptions } = buildAddFormOptions();
@@ -191,6 +191,7 @@ async function show(req, res) {
     headerBack: "/library",
     showSearch: true,
     game: buildGameDetail(game),
+    showingCachedGame: refreshFailed,
     myEntry: buildMyEntry(userGame),
     statusOptions,
     platformOptions,

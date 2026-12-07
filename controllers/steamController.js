@@ -13,7 +13,7 @@ const NOT_LINKED_MESSAGE = "Steam 계정을 먼저 연결해 주세요.";
 
 const SYNC_STATUS_MESSAGES = {
   private_or_empty:
-    "Steam에서 보유 게임을 받지 못했습니다. Steam 프로필 개인정보 설정에서 \"게임 세부 정보\"를 공개로 바꾼 뒤 다시 시도해 주세요.",
+    "Steam에서 보유 게임을 받지 못했습니다. 보유 게임이 있다면 Steam 프로필의 \"게임 세부 정보\"를 공개로 바꾼 뒤 다시 동기화해 주세요.",
   error: "동기화하지 못했습니다. Steam 또는 게임 정보 서버에 문제가 있을 수 있습니다. 잠시 후 다시 시도해 주세요.",
   already_running: "이미 동기화가 진행 중입니다. 잠시 후 다시 확인해 주세요.",
 };
