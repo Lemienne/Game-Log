@@ -29,7 +29,7 @@ const userGameSchema = new mongoose.Schema(
 );
 
 // 저장 직전: 플레이 시간 합계 다시 계산
-// (save()할 때만 실행된다. UserGame은 항상 읽고 → 고치고 → save()한다)
+// (save()와 bulkSave()에서만 실행된다. UserGame은 항상 읽고 → 고치고 → 둘 중 하나로 저장한다)
 userGameSchema.pre("save", function () {
   this.totalPlaytimeMinutes = this.ownerships.reduce((sum, o) => sum + o.playtimeMinutes, 0);
 });
