@@ -90,11 +90,13 @@ function hasHangul(value) {
   return /\p{Script=Hangul}/u.test(value);
 }
 
+// 제목을 비교하기 쉽게 소문자로 바꾸고 글자와 숫자만 남긴다. 띄어쓰기와 문장 부호는 지운다
 function compactTitle(value) {
-  return value.normalize("NFC").toLowerCase().replace(/\s+/gu, "");
+  const lowerCaseValue = value.normalize("NFC").toLowerCase();
+  return lowerCaseValue.replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-// 제한된 후보에서 공백을 무시하고 비교해 제목이 가까운 순으로 정렬한다
+// 제한된 후보에서 띄어쓰기와 문장 부호를 무시하고 비교해 제목이 가까운 순으로 정렬한다
 async function searchKoreanTitle(searchTerm) {
   const compactTerm = compactTitle(searchTerm);
   const characters = [...new Set(compactTerm.match(/[\p{L}\p{N}]/gu) || [])].slice(0, LOCALIZED_FILTER_LIMIT);
