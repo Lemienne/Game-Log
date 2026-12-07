@@ -72,15 +72,9 @@ body {
 }
 
 .error-home-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+  display: grid;
+  place-items: center;
   margin-top: var(--space-sm);
-  padding-inline: var(--space-lg);
-  border-radius: var(--space-sm);
-  background: var(--brand);
-  color: var(--text);
-  font-weight: 600;
   text-decoration: none;
 }
 
