@@ -998,6 +998,12 @@ body {
   font-weight: 700;
 }
 
+.stats-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .stats-genre {
   --genre-color: var(--brand);
   margin-bottom: 24px;
@@ -1009,7 +1015,7 @@ body {
 }
 
 .stats-genre:nth-of-type(3) {
-  --genre-color: var(--prototype-green);
+  --genre-color: var(--accent);
 }
 
 .stats-genre > div:first-child {
@@ -1018,23 +1024,27 @@ body {
   margin-bottom: 20px;
 }
 
-.stats-track {
-  height: 8px;
+.stats-meter {
+  display: block;
+  width: 100%;
+  height: 12px;
+  appearance: none;
+}
+
+.stats-meter::-webkit-meter-bar {
+  border: 0;
   border-radius: 999px;
   background: var(--library-surface);
 }
 
-.stats-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
+.stats-meter::-webkit-meter-optimum-value {
+  border-radius: 999px;
   background: var(--genre-color);
 }
 
-.stats-recap {
-  min-height: 120px;
-  align-content: end;
-  background: #251651;
+.stats-meter::-moz-meter-bar {
+  border-radius: 999px;
+  background: var(--genre-color);
 }
 
 .account-profile {
