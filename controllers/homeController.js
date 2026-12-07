@@ -79,15 +79,26 @@ function formatTotalPlaytime(minutes) {
   return formatPlaytime(minutes);
 }
 
+// 예정 카드에 한 줄로 보여 줄 "플랫폼 · 플레이 시간" 문구를 만든다
+function buildMetaText(platformsText, playtimeText) {
+  if (platformsText === "") {
+    return playtimeText;
+  }
+  return platformsText + " · " + playtimeText;
+}
+
 // 라이브러리 항목을 게임 카드에 바로 출력할 값으로 바꾼다
 function toGameCard(userGame) {
   const game = userGame.game;
+  const platformsText = formatPlatforms(userGame.ownerships);
+  const playtimeText = formatTotalPlaytime(userGame.totalPlaytimeMinutes);
+
   return {
     title: game.title,
     href: "/games/" + game._id,
     coverUrl: getCoverUrl(game, COVER_SIZE),
-    playtimeText: formatTotalPlaytime(userGame.totalPlaytimeMinutes),
-    platformsText: formatPlatforms(userGame.ownerships),
+    playtimeText,
+    metaText: buildMetaText(platformsText, playtimeText),
   };
 }
 
