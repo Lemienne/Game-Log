@@ -30,11 +30,19 @@ async function buildPendingGoals(userId) {
     .sort({ createdAt: -1, _id: -1 })
     .populate("game", "title")
     .lean();
-  return goals.filter((goal) => goal.game).map((goal) => ({
-    text: goal.text,
-    gameTitle: goal.game.title,
-    gameHref: getGameGoalsHref(goal.game._id),
-  }));
+
+  const items = [];
+  for (const goal of goals) {
+    if (!goal.game) {
+      continue;
+    }
+    items.push({
+      text: goal.text,
+      gameTitle: goal.game.title,
+      gameHref: getGameGoalsHref(goal.game._id),
+    });
+  }
+  return items;
 }
 
 // fetch로 보낸 요청이면 JSON으로, 폼으로 보낸 요청이면 화면 이동으로 답한다

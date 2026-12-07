@@ -199,10 +199,10 @@ function renderEditForm(res, status, entry, game, values, errors) {
 }
 
 async function index(req, res) {
-  const [entries, goals] = await Promise.all([
-    JournalEntry.find({ user: req.user._id }).sort({ playedOn: -1, createdAt: -1 }).populate("game"),
-    goalController.buildPendingGoals(req.user._id),
-  ]);
+  const entries = await JournalEntry.find({ user: req.user._id })
+    .sort({ playedOn: -1, createdAt: -1 })
+    .populate("game");
+  const goals = await goalController.buildPendingGoals(req.user._id);
 
   res.render("journal/index", {
     title: "기록",
