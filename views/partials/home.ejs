@@ -1,49 +1,77 @@
-<% const itemNumbers = [1, 2, 3]; %>
 <section class="home-section" aria-labelledby="playing-heading">
   <p class="home-eyebrow">지금 몰두 중</p>
   <h1 id="playing-heading">지금 플레이 중인 게임</h1>
-  <p class="home-subtitle">이어서 즐기기</p>
-  <ul class="home-rail playing-rail" tabindex="0" aria-labelledby="playing-heading">
-    <% for (const number of itemNumbers) { %>
-      <li>
-        <a class="playing-card home-game-link" href="/library"
-          aria-labelledby="home-game-title-<%= number %>" draggable="false">
-          <div class="poster-placeholder">게임 포스터 <%= number %></div>
-          <div class="playing-details">
-            <p class="home-meta">플레이 중</p>
-            <h2 id="home-game-title-<%= number %>">게임 타이틀 <%= number %></h2>
-            <p class="playing-time">플레이 시간 <%= number %></p>
-          </div>
-        </a>
-      </li>
-    <% } %>
-  </ul>
+  <% if (playing.length) { %>
+    <ul class="home-rail playing-rail" tabindex="0" aria-labelledby="playing-heading">
+      <% for (const game of playing) { %>
+        <li>
+          <a class="playing-card home-game-link" href="<%= game.href %>" draggable="false">
+            <% if (game.coverUrl) { %>
+              <img class="home-cover" src="<%= game.coverUrl %>" alt="" loading="lazy" data-cover-fallback draggable="false">
+            <% } else { %>
+              <span class="poster-placeholder" aria-hidden="true">커버 없음</span>
+            <% } %>
+            <div class="playing-details">
+              <p class="home-meta">플레이 중</p>
+              <h2><%= game.title %></h2>
+              <p class="playing-time"><%= game.playtimeText %></p>
+            </div>
+          </a>
+        </li>
+      <% } %>
+    </ul>
+  <% } else { %>
+    <p class="library-empty">플레이 중인 게임이 없습니다. <a href="/library">라이브러리에서 게임 고르기</a></p>
+  <% } %>
 </section>
 
 <section class="home-section" aria-labelledby="memo-heading">
-  <h2 id="memo-heading"><a class="home-section-link" href="/journal">메모</a></h2>
-  <ul class="home-rail memo-rail" tabindex="0" aria-labelledby="memo-heading">
-    <% for (const number of itemNumbers) { %>
-      <li class="memo-card">
-        <h3>게임 타이틀 <%= number %></h3>
-        <p>메모 내용 <%= number %></p>
-        <p class="home-meta">날짜 <%= number %> · 플레이 일지</p>
-      </li>
-    <% } %>
-  </ul>
+  <h2 id="memo-heading"><a class="home-section-link" href="/journal">최근 플레이 일지</a></h2>
+  <% if (entries.length) { %>
+    <ul class="home-rail memo-rail" tabindex="0" aria-labelledby="memo-heading">
+      <% for (const entry of entries) { %>
+        <li class="memo-card">
+          <h3><a class="home-game-link" href="<%= entry.href %>"><%= entry.title %></a></h3>
+          <p><%= entry.body %></p>
+          <p class="home-meta"><%= entry.gameTitle %> · <%= entry.dateText %></p>
+        </li>
+      <% } %>
+    </ul>
+  <% } else { %>
+    <p class="library-empty">아직 작성한 일지가 없습니다. <a href="/library">게임을 골라 일지 작성하기</a></p>
+  <% } %>
 </section>
 
 <section class="home-section" aria-labelledby="queue-heading">
   <h2 id="queue-heading"><a class="home-section-link" href="/queue">다음 플레이</a></h2>
-  <ul class="home-queue">
-    <% for (const number of itemNumbers) { %>
-      <li class="queue-item">
-        <div class="poster-placeholder">게임 포스터 <%= number %></div>
-        <div>
-          <h3>게임 타이틀 <%= number %></h3>
-          <p class="home-meta"><% if (number === 1) { %>Nintendo Switch · <% } %>아직 플레이하지 않음</p>
-        </div>
-      </li>
-    <% } %>
-  </ul>
+  <% if (queue.length) { %>
+    <ul class="home-queue">
+      <% for (const game of queue) { %>
+        <li>
+          <a class="queue-item home-game-link" href="<%= game.href %>">
+            <% if (game.coverUrl) { %>
+              <img class="home-cover" src="<%= game.coverUrl %>" alt="" loading="lazy" data-cover-fallback>
+            <% } else { %>
+              <span class="poster-placeholder" aria-hidden="true">커버 없음</span>
+            <% } %>
+            <div>
+              <h3><%= game.title %></h3>
+              <p class="home-meta"><%= [game.platformsText, game.playtimeText].filter(Boolean).join(" · ") %></p>
+            </div>
+          </a>
+        </li>
+      <% } %>
+    </ul>
+  <% } else { %>
+    <p class="library-empty">예정 게임이 없습니다. <a href="/library">라이브러리에서 게임 고르기</a></p>
+  <% } %>
+</section>
+
+<section class="home-section" aria-labelledby="steam-heading">
+  <h2 id="steam-heading"><a class="home-section-link" href="/account">Steam 동기화</a></h2>
+  <p class="home-meta"><%= steamStatusText %></p>
+</section>
+
+<section class="home-section" aria-labelledby="home-stats-heading">
+  <h2 id="home-stats-heading"><a class="home-section-link" href="/stats">게임 통계</a></h2>
 </section>

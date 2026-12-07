@@ -3,16 +3,12 @@
   <%- include("partials/head") %>
   <body class="<%= showNavigation ? 'has-navigation' : '' %>">
     <%- include("partials/header") %>
-    <main class="page-content<%= currentSection?.path === "/" ? " home-content" : "" %>">
+    <main class="page-content home-content">
       <%- include("partials/flash") %>
       <% if (locals.autoSync) { %>
         <div class="flash-message" role="status" data-auto-sync hidden></div>
       <% } %>
-      <% if (currentSection?.path === "/") { %>
-        <%- include("partials/home") %>
-      <% } else { %>
-        <h1><%= title %></h1>
-      <% } %>
+      <%- include("partials/home") %>
     </main>
     <%- include("partials/foot") %>
     <% if (locals.autoSync) { %>

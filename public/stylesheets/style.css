@@ -399,6 +399,21 @@ body {
   gap: var(--space-md);
 }
 
+img.home-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.queue-item img.home-cover {
+  aspect-ratio: 48 / 66;
+  border-radius: 10px;
+}
+
+.memo-card {
+  overflow-wrap: anywhere;
+}
+
 .queue-item .poster-placeholder {
   min-height: 66px;
   padding: 4px;
