@@ -5,6 +5,7 @@ const UserGame = require("../models/UserGame");
 const JournalEntry = require("../models/JournalEntry");
 const gameCatalog = require("../services/gameCatalog");
 const journalController = require("./journalController");
+const goalController = require("./goalController");
 const reviewController = require("./reviewController");
 const { STATUSES, STATUS_LABELS, PLATFORMS, PLATFORM_LABELS } = require("../config/constants");
 
@@ -139,7 +140,7 @@ async function buildTabData(tab, userGame) {
     };
   }
   if (tab === "goals") {
-    return {};
+    return goalController.buildGoalTab(userGame);
   }
   return reviewController.buildReviewTab(userGame);
 }

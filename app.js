@@ -17,6 +17,7 @@ const libraryRouter = require("./routes/library");
 const queueRouter = require("./routes/queue");
 const searchRouter = require("./routes/search");
 const gamesRouter = require("./routes/games");
+const goalsRouter = require("./routes/goals");
 const steamRouter = require("./routes/steam");
 const journalRouter = require("./routes/journal");
 const prototypeRouter = require("./routes/prototype");
@@ -61,6 +62,7 @@ app.use("/library", libraryRouter);
 app.use("/queue", queueRouter);
 app.use("/search", searchRouter);
 app.use("/games", gamesRouter);
+app.use("/goals", goalsRouter);
 app.use("/steam", steamRouter);
 app.use("/journal", journalRouter);
 
