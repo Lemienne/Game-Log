@@ -1402,6 +1402,11 @@ img.home-cover {
     margin-inline: auto;
   }
 
+  .login-preview {
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
   .library-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
