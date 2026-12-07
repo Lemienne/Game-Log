@@ -45,7 +45,7 @@ async function setLocals(req, res, next) {
   res.locals.navigation = navigation;
   const navigationSection = section === "/search" || section === "/games" ? "/library" : section;
   res.locals.currentSection = navigation.find(({ path }) => path === navigationSection);
-  // A route can also pass showNavigation: false when rendering its view.
+  // 라우트가 render할 때 showNavigation: false를 넘겨 메뉴를 숨길 수도 있다
   res.locals.showNavigation = !sectionsWithoutNavigation.has(section);
   res.locals.showSearch = false;
   res.locals.headerBack = null;

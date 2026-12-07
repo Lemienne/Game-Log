@@ -1,59 +1,36 @@
 #!/usr/bin/env node
 
-/**
- * Module dependencies.
- */
-
 const app = require("../app");
 const env = require("../config/env.js");
 const debug = require("debug")("game-log:server");
 const http = require("http");
 
-/**
- * Get port from environment and store in Express.
- */
-
 const port = normalizePort(env.port);
 app.set("port", port);
 
-/**
- * Create HTTP server.
- */
-
 const server = http.createServer(app);
-
-/**
- * Listen on provided port, on all network interfaces.
- */
 
 server.listen(port);
 server.on("error", onError);
 server.on("listening", onListening);
 
-/**
- * Normalize a port into a number, string, or false.
- */
-
+// 환경 변수의 포트 값을 숫자로 바꾼다. 음수면 false를 돌려준다
 function normalizePort(val) {
   const port = parseInt(val, 10);
 
   if (isNaN(port)) {
-    // named pipe
+    // 숫자가 아니면 named pipe 이름으로 보고 그대로 쓴다
     return val;
   }
 
   if (port >= 0) {
-    // port number
     return port;
   }
 
   return false;
 }
 
-/**
- * Event listener for HTTP server "error" event.
- */
-
+// 서버를 띄우다 생긴 에러를 처리한다
 function onError(error) {
   if (error.syscall !== "listen") {
     throw error;
@@ -61,7 +38,7 @@ function onError(error) {
 
   const bind = typeof port === "string" ? "Pipe " + port : "Port " + port;
 
-  // handle specific listen errors with friendly messages
+  // 권한 부족이나 포트 중복은 알기 쉬운 메시지를 남기고 종료한다
   switch (error.code) {
     case "EACCES":
       console.error(bind + " requires elevated privileges");
@@ -76,10 +53,7 @@ function onError(error) {
   }
 }
 
-/**
- * Event listener for HTTP server "listening" event.
- */
-
+// 서버가 뜨면 듣고 있는 포트를 디버그 로그에 남긴다
 function onListening() {
   const addr = server.address();
   const bind = typeof addr === "string" ? "pipe " + addr : "port " + addr.port;
