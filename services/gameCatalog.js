@@ -231,6 +231,19 @@ function toSearchResult(igdbGame, localizedTitle) {
   };
 }
 
+// IGDB 현지화 목록에서 한국 지역 제목을 찾는다. 없으면 null
+function getKoreanTitle(localizations) {
+  for (const localization of localizations || []) {
+    if (localization.region !== IGDB_KOREA_REGION) {
+      continue;
+    }
+    if (typeof localization.name === "string" && localization.name !== "") {
+      return localization.name;
+    }
+  }
+  return null;
+}
+
 // 제목으로 IGDB를 검색해 화면용 결과를 돌려준다. DB에는 저장하지 않는다
 async function search(keyword) {
   if (typeof keyword !== "string") {
@@ -252,12 +265,12 @@ async function search(keyword) {
     "where game_type = (" + SEARCH_GAME_TYPES + "); limit " + SEARCH_LIMIT + ";";
   const igdbGames = await igdbClient.query("games", body);
 
-  return igdbGames.map((game) => {
-    const title = (game.game_localizations || []).find((item) => (
-      item.region === IGDB_KOREA_REGION && typeof item.name === "string" && item.name
-    ));
-    return toSearchResult(game, title ? title.name : null);
-  });
+  const results = [];
+  for (const igdbGame of igdbGames) {
+    const localizedTitle = getKoreanTitle(igdbGame.game_localizations);
+    results.push(toSearchResult(igdbGame, localizedTitle));
+  }
+  return results;
 }
 
 // IGDB에서 게임 하나를 받아 Game 필드로 돌려준다
