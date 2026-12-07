@@ -37,6 +37,31 @@ async function buildPendingGoals(userId) {
   }));
 }
 
+// fetch로 보낸 요청이면 JSON으로, 폼으로 보낸 요청이면 화면 이동으로 답한다
+function wantsJsonResponse(req) {
+  if (req.is("application/json")) {
+    return true;
+  }
+  return req.accepts(["html", "json"]) === "json";
+}
+
+// 바꿀 완료 상태를 읽는다. true/false 값은 늘 받고, 폼 요청이면 "true"/"false" 글자도 받는다. 그 밖에는 null
+function readNextIsDone(isDone, wantsJson) {
+  if (typeof isDone === "boolean") {
+    return isDone;
+  }
+  if (wantsJson) {
+    return null;
+  }
+  if (isDone === "true") {
+    return true;
+  }
+  if (isDone === "false") {
+    return false;
+  }
+  return null;
+}
+
 async function create(req, res) {
   const userGame = req.userGame;
   const text = typeof req.body?.text === "string" ? req.body.text : "";
@@ -60,16 +85,17 @@ async function create(req, res) {
 
 async function update(req, res) {
   const goal = await findOwnedGoal(req.params.goalId, req.user._id);
-  const wantsJson = req.is("application/json") || req.accepts(["html", "json"]) === "json";
-  const isDone = req.body?.isDone;
-  if (typeof isDone !== "boolean" && (wantsJson || !["true", "false"].includes(isDone))) {
+  const wantsJson = wantsJsonResponse(req);
+  const nextIsDone = readNextIsDone(req.body?.isDone, wantsJson);
+  if (nextIsDone === null) {
     throw createError(400, "완료 상태를 올바르게 지정해 주세요.");
   }
-  const nextState = isDone === true || isDone === "true";
-  if (goal.isDone !== nextState) {
-    goal.isDone = nextState;
+
+  if (goal.isDone !== nextIsDone) {
+    goal.isDone = nextIsDone;
     await goal.save();
   }
+
   if (wantsJson) {
     return res.json({ isDone: goal.isDone, doneAt: goal.doneAt || null });
   }
