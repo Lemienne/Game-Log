@@ -41,6 +41,7 @@ async function setLocals(req, res, next) {
   const section = "/" + pathname.split("/")[1];
 
   res.locals.navigation = navigation;
+  // 하단 바에 없는 화면은 가까운 메뉴를 켠다 (통계는 홈, 검색·게임 상세는 라이브러리)
   let navigationSection = section;
   if (section === "/stats") {
     navigationSection = "/";
