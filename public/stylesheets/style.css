@@ -231,6 +231,7 @@ body {
   --home-surface: #171717;
   --poster-surface: #253244;
   --home-meta: #a7a7ad;
+  --library-meta: var(--home-meta);
   display: grid;
   gap: 24px;
   padding: var(--space-md) var(--space-xl) var(--space-lg);
@@ -647,8 +648,9 @@ img.home-cover {
   margin: 0;
 }
 
-.library-content .library-empty-link {
+.library-empty .library-empty-link {
   color: var(--accent);
+  text-decoration: none;
 }
 
 .library-detail-hero {

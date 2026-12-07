@@ -50,10 +50,7 @@
         <span>게임 <%= items.length %>개</span>
       </div>
       <% if (items.length === 0) { %>
-        <div class="library-empty">
-          <p><%= emptyState.message %></p>
-          <a class="library-empty-link" href="<%= emptyState.linkHref %>"><%= emptyState.linkLabel %></a>
-        </div>
+        <%- include("../partials/emptyState", emptyState) %>
       <% } else { %>
         <ul class="library-game-list">
           <% for (const item of items) { %>

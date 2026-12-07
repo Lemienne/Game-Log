@@ -16,7 +16,7 @@
         </dl>
       </section>
       <% if (!summary.owned) { %>
-        <p class="library-empty">아직 통계에 표시할 게임이 없습니다. <a href="/search">게임 검색하기</a></p>
+        <%- include("../partials/emptyState", { message: "아직 통계에 표시할 게임이 없습니다.", linkHref: "/search", linkLabel: "게임 검색하기" }) %>
       <% } else { %>
         <%- include("distribution", { heading: "장르 분포", rows: summary.genres }) %>
         <%- include("distribution", { heading: "플랫폼별 보유 게임", rows: summary.platforms }) %>
