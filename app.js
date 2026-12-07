@@ -20,7 +20,7 @@ const gamesRouter = require("./routes/games");
 const goalsRouter = require("./routes/goals");
 const steamRouter = require("./routes/steam");
 const journalRouter = require("./routes/journal");
-const prototypeRouter = require("./routes/prototype");
+const statsRouter = require("./routes/stats");
 
 const app = express();
 
@@ -52,7 +52,6 @@ app.use(setLocals);
 
 // 로그인 없이 열 수 있는 경로
 app.use("/", authRouter);
-app.use("/prototype", prototypeRouter);
 
 // 이 아래 경로는 모두 로그인이 필요하다
 app.use(requireAuth);
@@ -65,6 +64,7 @@ app.use("/games", gamesRouter);
 app.use("/goals", goalsRouter);
 app.use("/steam", steamRouter);
 app.use("/journal", journalRouter);
+app.use("/stats", statsRouter);
 
 app.use(notFound);
 app.use(errorHandler);

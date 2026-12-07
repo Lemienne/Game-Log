@@ -37,13 +37,17 @@ async function setLocals(req, res, next) {
   res.locals.currentUser = user;
   res.locals.flash = takeFlash(req);
 
-  // 예시 화면(/prototype/...)도 실제 경로처럼 메뉴를 표시한다
-  const pathname =
-    req.path.replace(/\/+$/, "").toLowerCase().replace(/^\/prototype(?=\/|$)/, "") || "/";
+  const pathname = req.path.replace(/\/+$/, "").toLowerCase() || "/";
   const section = "/" + pathname.split("/")[1];
 
   res.locals.navigation = navigation;
-  const navigationSection = section === "/search" || section === "/games" ? "/library" : section;
+  // 하단 바에 없는 화면은 가까운 메뉴를 켠다 (통계는 홈, 검색·게임 상세는 라이브러리)
+  let navigationSection = section;
+  if (section === "/stats") {
+    navigationSection = "/";
+  } else if (section === "/search" || section === "/games") {
+    navigationSection = "/library";
+  }
   res.locals.currentSection = navigation.find(({ path }) => path === navigationSection);
   // A route can also pass showNavigation: false when rendering its view.
   res.locals.showNavigation = !sectionsWithoutNavigation.has(section);

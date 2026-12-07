@@ -1,0 +1,11 @@
+<section class="library-section">
+  <h2><%= heading %></h2>
+  <ul class="stats-list">
+    <% for (const row of rows) { %>
+      <li class="stats-genre">
+        <div><span><%= row.label %></span><small><%= row.gameCount %>개 · <%= row.percent %>%</small></div>
+        <meter class="stats-meter" min="0" max="100" value="<%= row.percent %>" aria-label="<%= row.label %> 비중"><%= row.percent %>%</meter>
+      </li>
+    <% } %>
+  </ul>
+</section>
