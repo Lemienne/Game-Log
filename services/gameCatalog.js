@@ -14,6 +14,8 @@ const IGDB_STEAM_SOURCE = 1; // external_games의 external_game_source에서 Ste
 const STEAM_COVER_BASE_URL = "https://cdn.cloudflare.steamstatic.com/steam/apps/";
 const CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7일
 const DUPLICATE_KEY_ERROR_CODE = 11000;
+const IGDB_ERROR_STATUS = 502;
+const GAME_NOT_FOUND_STATUS = 404;
 const IGDB_DATA_ERROR_MESSAGE = "게임 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
 // [{ name }] 배열에서 이름만 꺼낸다
@@ -156,27 +158,27 @@ async function getByIgdbId(igdbId) {
   }
 }
 
-// 받은 지 7일이 지난 게임 정보를 IGDB에서 다시 받는다. 실패하면 기존 값을 그대로 쓴다
-async function refreshIfStale(game, { onRefreshFailed } = {}) {
-  const fetchedAt = game.metadataFetchedAt?.getTime();
-  if (!game.igdbId || (fetchedAt && Date.now() - fetchedAt < CACHE_MAX_AGE_MS)) {
-    return game;
+// 받은 지 7일이 지난 게임 정보를 IGDB에서 다시 받아 { game, refreshFailed }로 돌려준다
+async function refreshIfStale(game) {
+  const age = Date.now() - game.metadataFetchedAt.getTime();
+  if (!game.igdbId || age < CACHE_MAX_AGE_MS) {
+    return { game, refreshFailed: false };
   }
 
   let fields;
   try {
     fields = await fetchGameFields(game.igdbId);
   } catch (error) {
-    if (error.status !== 502 && error.status !== 404) {
-      throw error;
+    // IGDB 장애나 IGDB에 없는 게임이면 저장된 값을 쓰고, 그 밖의 오류는 버그일 수 있어 그대로 던진다
+    if (error.status === IGDB_ERROR_STATUS || error.status === GAME_NOT_FOUND_STATUS) {
+      return { game, refreshFailed: true };
     }
-    onRefreshFailed?.();
-    return game;
+    throw error;
   }
 
   game.set(fields);
   await game.save();
-  return game;
+  return { game, refreshFailed: false };
 }
 
 function splitIntoChunks(items, size) {
