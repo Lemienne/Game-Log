@@ -1450,12 +1450,9 @@ img.home-cover {
   }
 
   .library-edit-form,
-  .library-delete-form {
-    max-width: 560px;
-  }
-
+  .library-delete-form,
   .library-content .journal-list {
-    max-width: 720px;
+    max-width: 560px;
   }
 
   .library-content .search-results {
@@ -1478,7 +1475,7 @@ img.home-cover {
     margin-top: 0;
   }
 
-  .game-detail :is(.library-edit-form, .library-delete-form) {
+  .game-detail :is(.library-edit-form, .library-delete-form, .journal-list) {
     max-width: none;
   }
 
