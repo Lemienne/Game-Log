@@ -695,6 +695,8 @@ img.home-cover {
   border-radius: 999px;
   background: var(--library-surface);
   color: var(--text);
+  font: inherit;
+  font-size: 14px;
 }
 
 .library-content .library-detail-notes {
@@ -865,6 +867,7 @@ img.home-cover {
 .game-edit-link {
   display: grid;
   place-items: center;
+  margin-top: var(--space-lg);
   text-decoration: none;
 }
 
