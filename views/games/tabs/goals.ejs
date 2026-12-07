@@ -7,7 +7,7 @@
 <% } else { %>
   <ul class="journal-list">
     <% for (const goal of tabData.goals) { %>
-      <li class="prototype-panel journal-entry">
+      <li class="prototype-panel journal-entry goal-card">
         <p class="journal-entry-body"><%= goal.text %></p>
         <p data-goal-status><%= goal.isDone ? "완료" : "진행 중" %></p>
         <form method="post" action="/goals/<%= goal._id %>?_method=PATCH" data-goal-toggle data-goal-url="/goals/<%= goal._id %>">

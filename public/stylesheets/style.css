@@ -1477,4 +1477,16 @@ img.home-cover {
   .game-detail .library-detail-facts {
     margin-top: 0;
   }
+
+  .game-detail :is(.library-edit-form, .library-delete-form) {
+    max-width: none;
+  }
+
+  .goal-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .goal-card > p {
+    grid-column: 1 / -1;
+  }
 }
