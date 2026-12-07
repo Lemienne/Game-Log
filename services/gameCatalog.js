@@ -10,7 +10,7 @@ const GAME_FIELDS =
 const SEARCH_GAME_TYPES = "0,8,9"; // 본편, 리메이크, 리마스터
 const SEARCH_LIMIT = 20;
 const LOCALIZED_SEARCH_FIELDS = "game_localizations.name, game_localizations.region";
-const LOCALIZED_FILTER_LIMIT = 20;
+const LOCALIZED_FILTER_LIMIT = 20; // 한국어 제목 후보를 찾을 때 조건으로 쓰는 글자 수 상한
 const IGDB_IMAGE_BASE_URL = "https://images.igdb.com/igdb/image/upload";
 const IGDB_QUERY_LIMIT = 500; // IGDB 쿼리당 최대 건수
 const IGDB_STEAM_SOURCE = 1; // external_games의 external_game_source에서 Steam
@@ -86,6 +86,7 @@ function getCoverUrl(game, size) {
   return null;
 }
 
+// 문자열에 한글이 들어 있는지 확인한다
 function hasHangul(value) {
   return /\p{Script=Hangul}/u.test(value);
 }
@@ -96,65 +97,101 @@ function compactTitle(value) {
   return lowerCaseValue.replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-// 제한된 후보에서 띄어쓰기와 문장 부호를 무시하고 비교해 제목이 가까운 순으로 정렬한다
-async function searchKoreanTitle(searchTerm) {
-  const compactTerm = compactTitle(searchTerm);
-  const characters = [...new Set(compactTerm.match(/[\p{L}\p{N}]/gu) || [])].slice(0, LOCALIZED_FILTER_LIMIT);
+// 검색어에서 서로 다른 글자를 앞에서부터 최대 LOCALIZED_FILTER_LIMIT개 모은다
+function pickSearchCharacters(compactTerm) {
+  const characters = [];
+  for (const character of compactTerm) {
+    if (characters.length === LOCALIZED_FILTER_LIMIT) {
+      break;
+    }
+    if (!characters.includes(character)) {
+      characters.push(character);
+    }
+  }
+  return characters;
+}
+
+// 검색어의 글자가 모두 들어 있는 한국어 제목 후보를 IGDB에서 받는다
+async function findKoreanTitleCandidates(compactTerm) {
+  const characters = pickSearchCharacters(compactTerm);
   if (characters.length === 0) {
     return [];
   }
 
-  // 한 글자씩 찾으면 제목과 검색어의 띄어쓰기 위치가 달라도 후보에 들어온다
-  const conditions = characters.map((character) => 'name ~ *"' + character + '"*');
-  const localizationBody =
+  // 한 글자씩 찾으면 띄어쓰기 위치가 달라도 후보에 들어온다. 글자와 숫자만 넣으므로 쿼리 문법이 깨지지 않는다
+  const conditions = [];
+  for (const character of characters) {
+    conditions.push('name ~ *"' + character + '"*');
+  }
+  const body =
     "fields game, name; where region = " + IGDB_KOREA_REGION +
     " & " + conditions.join(" & ") + "; limit " + IGDB_QUERY_LIMIT + ";";
-  const localizations = await igdbClient.query("game_localizations", localizationBody);
+  return igdbClient.query("game_localizations", body);
+}
+
+// 제목이 검색어와 얼마나 가까운지 돌려준다. 0: 완전 일치, 1: 앞부분 일치, 2: 포함, null: 없음
+function getTitleRank(compactName, compactTerm) {
+  if (compactName === compactTerm) {
+    return 0;
+  }
+  const index = compactName.indexOf(compactTerm);
+  if (index === 0) {
+    return 1;
+  }
+  if (index > 0) {
+    return 2;
+  }
+  return null;
+}
+
+// 검색어가 들어 있는 후보를 가까운 순으로 정렬해 igdbId → 한국어 제목 대응으로 돌려준다
+function pickKoreanTitles(localizations, compactTerm) {
   const matches = [];
   for (const localization of localizations) {
+    // 게임 id나 제목이 올바르지 않은 응답은 건너뛴다
     if (!Number.isSafeInteger(localization.game) || localization.game <= 0 ||
         typeof localization.name !== "string") {
       continue;
     }
-    const compactName = compactTitle(localization.name);
-    const index = compactName.indexOf(compactTerm);
-    if (index >= 0) {
-      let rank = 2;
-      if (compactName === compactTerm) {
-        rank = 0;
-      } else if (index === 0) {
-        rank = 1;
-      }
+    const rank = getTitleRank(compactTitle(localization.name), compactTerm);
+    if (rank !== null) {
       matches.push({
         igdbId: localization.game,
         localizedTitle: localization.name,
-        rank,
+        rank: rank,
       });
     }
   }
   matches.sort((a, b) => a.rank - b.rank);
 
-  const titlesById = new Map();
+  // 같은 게임의 제목이 여러 개면 가장 가까운 것 하나만 남긴다
+  const titlesByIgdbId = new Map();
   for (const match of matches) {
-    if (!titlesById.has(match.igdbId)) {
-      titlesById.set(match.igdbId, match.localizedTitle);
+    if (!titlesByIgdbId.has(match.igdbId)) {
+      titlesByIgdbId.set(match.igdbId, match.localizedTitle);
     }
   }
-  const ids = [...titlesById.keys()];
-  if (ids.length === 0) {
+  return titlesByIgdbId;
+}
+
+// 고른 게임들을 IGDB에서 한 번에 받아 한국어 제목이 가까운 순서대로 검색 결과로 바꾼다
+async function fetchKoreanSearchResults(titlesByIgdbId) {
+  const igdbIds = Array.from(titlesByIgdbId.keys());
+  if (igdbIds.length === 0) {
     return [];
   }
 
-  const gameBody =
-    "fields " + GAME_FIELDS + "; where id = (" + ids.join(",") + ") & game_type = (" +
-    SEARCH_GAME_TYPES + "); limit " + ids.length + ";";
-  const games = await igdbClient.query("games", gameBody);
-  const gamesById = new Map(games.map((game) => [game.id, game]));
+  const body =
+    "fields " + GAME_FIELDS + "; where id = (" + igdbIds.join(",") + ") & game_type = (" +
+    SEARCH_GAME_TYPES + "); limit " + igdbIds.length + ";";
+  const igdbGames = await igdbClient.query("games", body);
+  const igdbGamesById = new Map(igdbGames.map((igdbGame) => [igdbGame.id, igdbGame]));
+
   const results = [];
-  for (const igdbId of ids) {
-    const game = gamesById.get(igdbId);
-    if (game) {
-      results.push(toSearchResult(game, titlesById.get(igdbId)));
+  for (const igdbId of igdbIds) {
+    const igdbGame = igdbGamesById.get(igdbId);
+    if (igdbGame) {
+      results.push(toSearchResult(igdbGame, titlesByIgdbId.get(igdbId)));
     }
     if (results.length === SEARCH_LIMIT) {
       break;
@@ -163,16 +200,32 @@ async function searchKoreanTitle(searchTerm) {
   return results;
 }
 
+// 한국어 제목으로 검색한다. IGDB에는 후보 조회와 게임 정보 조회로 두 번 요청한다
+async function searchKoreanTitle(searchTerm) {
+  const compactTerm = compactTitle(searchTerm);
+  const localizations = await findKoreanTitleCandidates(compactTerm);
+  const titlesByIgdbId = pickKoreanTitles(localizations, compactTerm);
+  return fetchKoreanSearchResults(titlesByIgdbId);
+}
+
+// IGDB 게임 응답과 한국어 제목을 검색 화면용 결과로 바꾼다
 function toSearchResult(igdbGame, localizedTitle) {
   const fields = toGameFields(igdbGame);
   let releaseYear = null;
   if (fields.firstReleaseDate) {
     releaseYear = fields.firstReleaseDate.getUTCFullYear();
   }
+
+  // 한국어 제목이 원래 제목과 같으면 두 번 보여 주지 않는다
+  let shownLocalizedTitle = null;
+  if (localizedTitle && localizedTitle !== fields.title) {
+    shownLocalizedTitle = localizedTitle;
+  }
+
   return {
     igdbId: fields.igdbId,
     title: fields.title,
-    localizedTitle: localizedTitle && localizedTitle !== fields.title ? localizedTitle : null,
+    localizedTitle: shownLocalizedTitle,
     coverUrl: getCoverUrl(fields, "cover_small"),
     releaseYear: releaseYear,
   };
