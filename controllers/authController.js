@@ -68,6 +68,20 @@ async function findUserByLogin(email, password) {
   return user;
 }
 
+// 세션 고정을 막기 위해 새 세션을 발급하고, 저장이 끝나면 done을 부른다
+function startUserSession(req, userId, flash, done) {
+  req.session.regenerate(function (regenerateError) {
+    if (regenerateError) {
+      return done(regenerateError);
+    }
+    req.session.userId = userId;
+    if (flash) {
+      req.session.flash = flash;
+    }
+    req.session.save(done);
+  });
+}
+
 function showSignup(req, res) {
   if (req.session.userId) {
     return res.redirect("/");
@@ -75,7 +89,7 @@ function showSignup(req, res) {
   renderSignupForm(res, 200, { email: "", nickname: "" }, []);
 }
 
-async function signup(req, res) {
+async function signup(req, res, next) {
   const email = readText(req.body.email);
   const password = readText(req.body.password);
   const nickname = readText(req.body.nickname);
@@ -97,9 +111,12 @@ async function signup(req, res) {
     return renderSignupForm(res, 400, values, messages);
   }
 
-  req.session.userId = user._id.toString();
-  req.session.flash = SIGNUP_WELCOME_MESSAGE;
-  res.redirect("/");
+  startUserSession(req, user._id.toString(), SIGNUP_WELCOME_MESSAGE, function (err) {
+    if (err) {
+      return next(err);
+    }
+    res.redirect("/");
+  });
 }
 
 function showLogin(req, res) {
@@ -109,7 +126,7 @@ function showLogin(req, res) {
   renderLoginForm(res, 200, { email: "" }, []);
 }
 
-async function login(req, res) {
+async function login(req, res, next) {
   const email = readText(req.body.email);
   const password = readText(req.body.password);
 
@@ -118,8 +135,12 @@ async function login(req, res) {
     return renderLoginForm(res, 400, { email }, [LOGIN_FAILED_MESSAGE]);
   }
 
-  req.session.userId = user._id.toString();
-  res.redirect("/");
+  startUserSession(req, user._id.toString(), null, function (err) {
+    if (err) {
+      return next(err);
+    }
+    res.redirect("/");
+  });
 }
 
 function logout(req, res, next) {
