@@ -1,0 +1,7 @@
+<% if (posters.length > 0) { %>
+  <ul class="login-posters">
+    <% for (const poster of posters) { %>
+      <li><img class="library-poster library-cover" data-cover-fallback src="<%= poster.coverUrl %>" alt="<%= poster.title %>"></li>
+    <% } %>
+  </ul>
+<% } %>
