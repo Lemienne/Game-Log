@@ -8,6 +8,7 @@
       <section class="login-preview">
         <h1>회원가입</h1>
         <p class="prototype-subtitle">이메일과 닉네임으로<br>나만의 Game Log를 시작하세요.</p>
+        <%- include("../partials/loginPosters", { posters }) %>
         <form action="/signup" method="post">
           <%- include("../partials/formErrors") %>
           <div class="login-fields">
