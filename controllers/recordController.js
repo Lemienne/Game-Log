@@ -2,6 +2,7 @@ const JournalEntry = require("../models/JournalEntry");
 const journalController = require("./journalController");
 const goalController = require("./goalController");
 const reviewController = require("./reviewController");
+const quickJournalController = require("./quickJournalController");
 const { formatMonthDay } = require("../services/displayFormat");
 
 // 기록 화면의 탭. 값은 views/journal/tabs/ 아래 파일 이름과 같다
@@ -40,6 +41,10 @@ async function buildJournalTab(userId) {
     .sort({ playedOn: -1, createdAt: -1 })
     .populate("game");
   const goals = await goalController.buildPendingGoals(userId);
+  const quickJournalGames = await quickJournalController.buildQuickJournalGames(userId);
+
+  // 탭 위의 빠른 목록: 플레이 중 게임 다음에 예정 게임을 잇는다
+  const quickGames = quickJournalGames.playing.concat(quickJournalGames.queue);
 
   const visibleEntries = removeMissingGames(entries);
   let latestDateText = null;
@@ -58,7 +63,7 @@ async function buildJournalTab(userId) {
     }
   }
 
-  return { latestDateText, latestCards, olderNotes, goals };
+  return { quickGames, latestDateText, latestCards, olderNotes, goals };
 }
 
 // 쿼리의 tab 값을 읽는다. 문자열이 아니거나 모르는 값이면 일지 탭으로 본다

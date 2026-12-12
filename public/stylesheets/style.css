@@ -1430,6 +1430,49 @@ summary.library-menu-entry::-webkit-details-marker {
   padding: 0;
 }
 
+.quick-journal {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.record-content .quick-journal h2 {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.quick-journal-rail {
+  gap: var(--space-md);
+}
+
+.quick-journal-card {
+  display: grid;
+  width: 80px;
+  gap: var(--space-sm);
+}
+
+.quick-journal-cover {
+  width: 80px;
+  height: 107px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.poster-placeholder.quick-journal-cover {
+  padding: 4px;
+  font-size: 10px;
+}
+
+/* 게임 이름은 두 줄까지만 보여 준다 */
+.quick-journal-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 /* 홈과 기록의 떠 있는 일지 쓰기 버튼 크기. 마지막 내용이 버튼에 가리지 않게 아래 여백을 늘린다 */
 .home-content,
 .record-content {

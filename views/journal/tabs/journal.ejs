@@ -1,3 +1,23 @@
+<% if (tabData.quickGames.length > 0) { %>
+  <section class="quick-journal" aria-labelledby="quick-journal-heading">
+    <h2 id="quick-journal-heading">바로 일지 쓰기</h2>
+    <ul class="home-rail quick-journal-rail" tabindex="0" aria-labelledby="quick-journal-heading">
+      <% for (const game of tabData.quickGames) { %>
+        <li>
+          <a class="quick-journal-card" href="<%= game.href %>" draggable="false">
+            <% if (game.coverUrl) { %>
+              <img class="quick-journal-cover" src="<%= game.coverUrl %>" alt="" loading="lazy" data-cover-fallback draggable="false">
+            <% } else { %>
+              <span class="quick-journal-cover poster-placeholder" aria-hidden="true">커버 없음</span>
+            <% } %>
+            <span class="quick-journal-title"><%= game.title %></span>
+          </a>
+        </li>
+      <% } %>
+    </ul>
+  </section>
+<% } %>
+
 <% if (tabData.latestCards.length === 0) { %>
   <%- include("../../partials/emptyState", { message: "아직 쓴 일지가 없습니다. 라이브러리에서 게임을 골라 첫 일지를 남겨 보세요.", linkHref: "/library", linkLabel: "라이브러리로 가기" }) %>
 <% } else { %>
