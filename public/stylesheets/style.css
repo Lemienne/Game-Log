@@ -798,6 +798,14 @@ summary.library-menu-entry::-webkit-details-marker {
   cursor: pointer;
 }
 
+.library-content .library-filter-reset {
+  grid-column: 1 / -1;
+  padding: var(--space-sm) 0;
+  color: var(--accent);
+  font-size: 13px;
+  text-align: center;
+}
+
 .library-empty {
   display: grid;
   justify-items: start;
