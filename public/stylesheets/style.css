@@ -245,7 +245,6 @@ body {
 }
 
 .home-eyebrow,
-.home-subtitle,
 .home-meta {
   color: var(--home-meta);
 }
@@ -255,8 +254,7 @@ body {
   font-size: 11px;
 }
 
-.home-eyebrow + h1,
-.home-section > .home-subtitle {
+.home-eyebrow + h1 {
   margin-top: 4px;
 }
 
@@ -500,18 +498,6 @@ img.home-cover {
   margin-bottom: 22px;
 }
 
-.library-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 18px;
-}
-
-.library-card {
-  display: grid;
-  gap: 6px;
-  font-size: 14px;
-}
-
 .library-poster {
   aspect-ratio: 5 / 7;
   border-radius: 12px;
@@ -697,25 +683,6 @@ img.home-cover {
   font-size: 14px;
 }
 
-.library-content .library-detail-notes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
-  margin-top: 22px;
-}
-
-.library-detail-notes .memo-card {
-  width: auto;
-}
-
-.library-detail-notes :is(h3, p) {
-  margin: 0;
-}
-
-.prototype-content {
-  --prototype-green: #31ce7a;
-}
-
 .prototype-content :is(h3, p) {
   margin: 0;
 }
@@ -870,10 +837,6 @@ img.home-cover {
   text-decoration: none;
 }
 
-.playing-details h3 {
-  font-size: 14px;
-}
-
 .queue-order {
   margin: 0;
   padding: 0;
@@ -956,31 +919,6 @@ img.home-cover {
 .journal-list-heading {
   margin: 32px 0 var(--space-md);
   font-size: 16px;
-}
-
-.prototype-content .prototype-accent {
-  color: var(--accent);
-}
-
-.journal-goals li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  min-height: 52px;
-  border-bottom: 1px solid var(--library-line);
-  font-size: 14px;
-}
-
-.goal-indicator {
-  width: 18px;
-  height: 18px;
-  border: 1px solid var(--library-meta);
-  border-radius: 50%;
-}
-
-.journal-goals li:first-child .goal-indicator {
-  border-color: var(--accent);
-  background: var(--accent);
 }
 
 .stats-summary {
@@ -1094,10 +1032,6 @@ img.home-cover {
   color: var(--library-meta);
 }
 
-.account-steam-status[data-state="unavailable"] {
-  color: #ff646c;
-}
-
 .account-steam-status[data-state="connected"] {
   color: var(--success);
 }
@@ -1108,49 +1042,6 @@ img.home-cover {
 
 .account-steam .library-play-button {
   background: #292929;
-}
-
-.account-refresh {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--library-line);
-}
-
-.account-refresh small {
-  flex-basis: 100%;
-}
-
-.prototype-switch {
-  appearance: none;
-  position: relative;
-  width: 48px;
-  height: 28px;
-  margin: 0;
-  border-radius: 999px;
-  background: #c3c3c8;
-  cursor: pointer;
-}
-
-.prototype-switch::before {
-  position: absolute;
-  inset: 4px auto auto 4px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: white;
-  content: "";
-}
-
-.prototype-switch:checked {
-  background: var(--prototype-green);
-}
-
-.prototype-switch:checked::before {
-  transform: translateX(20px);
 }
 
 .library-content .account-menu {
@@ -1418,10 +1309,6 @@ img.home-cover {
   .login-preview {
     max-width: 480px;
     margin-inline: auto;
-  }
-
-  .library-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .library-filter {
