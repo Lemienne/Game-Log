@@ -9,7 +9,11 @@
   --brand: #502bb9;
   --nav-surface: rgb(255 255 255 / 5%);
   --nav-edge: rgb(255 255 255 / 48%);
+  --nav-edge-faint: rgb(255 255 255 / 8%);
   --tab-highlight: rgb(0 0 0 / 28%);
+  --surface: #171717;
+  --meta: #a7a7ad;
+  --poster: #253244;
   --space-sm: 8px;
   --space-md: 12px;
   --space-lg: 16px;
@@ -133,7 +137,7 @@ body {
   inset: 0;
   padding: 1px;
   border-radius: inherit;
-  background: linear-gradient(135deg, var(--nav-edge), rgb(255 255 255 / 8%) 35%, rgb(255 255 255 / 8%) 65%, var(--nav-edge));
+  background: linear-gradient(135deg, var(--nav-edge), var(--nav-edge-faint) 35%, var(--nav-edge-faint) 65%, var(--nav-edge));
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
   pointer-events: none;
@@ -219,9 +223,9 @@ body {
 }
 
 .home-content {
-  --home-surface: #171717;
-  --poster-surface: #253244;
-  --home-meta: #a7a7ad;
+  --home-surface: var(--surface);
+  --poster-surface: var(--poster);
+  --home-meta: var(--meta);
   --library-meta: var(--home-meta);
   display: grid;
   gap: 24px;
@@ -442,9 +446,9 @@ img.home-cover {
 
 .library-content {
   --library-line: rgb(255 255 255 / 20%);
-  --library-surface: #171717;
-  --library-meta: #a7a7ad;
-  --poster-surface: #253244;
+  --library-surface: var(--surface);
+  --library-meta: var(--meta);
+  --poster-surface: var(--poster);
   --home-meta: var(--library-meta);
   --home-surface: var(--library-surface);
   padding: var(--space-md) var(--space-xl) var(--space-lg);
