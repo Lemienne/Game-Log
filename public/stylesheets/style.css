@@ -3,22 +3,29 @@
   --background: #090909;
   --text: #f7f7fb;
   --muted: #d5d5d5;
-  --accent: #35b1f5;
+  --accent: #32b8fa;
   --error: #ff646c;
   --success: #31ce7a;
-  --brand: #502bb9;
-  --nav-surface: rgb(255 255 255 / 5%);
+  --brand: #4b2bb9;
+  --star: #ffe318;
+  --nav-surface: rgb(255 255 255 / 10%);
   --nav-edge: rgb(255 255 255 / 48%);
   --nav-edge-faint: rgb(255 255 255 / 8%);
-  --tab-highlight: rgb(0 0 0 / 28%);
+  --tab-highlight: rgb(0 0 0 / 30%);
   --surface: #171717;
-  --meta: #a7a7ad;
+  --glass-tile: rgb(255 255 255 / 9%);
+  --glass-card: rgb(255 255 255 / 6%);
+  --glass-track: rgb(255 255 255 / 8%);
+  --glass-selected: rgb(255 255 255 / 14%);
+  --line: #353537;
+  --meta: #99999f;
   --poster: #253244;
   --space-sm: 8px;
   --space-md: 12px;
   --space-lg: 16px;
   --space-xl: 20px;
   --tab-height: 60px;
+  --header-height: 54px;
   --bottom-inset: calc(env(safe-area-inset-bottom, 0px) + var(--space-md));
 }
 
@@ -120,15 +127,14 @@ body {
 }
 
 .tab-bar {
-  -webkit-backdrop-filter: blur(3px) saturate(125%);
-  backdrop-filter: blur(3px) saturate(125%);
+  -webkit-backdrop-filter: blur(2px) saturate(125%);
+  backdrop-filter: blur(2px) saturate(125%);
 }
 
 .search-link {
   display: grid;
   place-items: center;
-  background: rgb(255 255 255 / 17%);
-  color: var(--muted);
+  color: var(--text);
 }
 
 .tab-bar::before,
@@ -148,7 +154,7 @@ body {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
-  padding: 4px 6px;
+  padding: 4px;
   list-style: none;
 }
 
@@ -160,11 +166,11 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   border-radius: 999px;
   color: var(--text);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 15px;
   text-decoration: none;
 }
@@ -176,16 +182,8 @@ body {
   fill: currentColor;
 }
 
-.tab-link > * {
-  transform: translateY(5px);
-}
-
-.tab-link > .tab-icon {
-  transform: translateY(3px);
-}
-
 .tab-icon--account {
-  fill: var(--muted);
+  fill: var(--brand);
 }
 
 .tab-link[aria-current="page"] {
@@ -195,31 +193,27 @@ body {
 .tab-link[aria-current="page"]::before {
   position: absolute;
   z-index: -1;
-  inset: 0 5%;
+  inset: 0;
   border-radius: inherit;
   background: var(--tab-highlight);
   content: "";
 }
 
-.tab-link[aria-current="page"] .tab-icon {
-  fill: currentColor;
-}
-
 .home-header {
   --brand-height: 36px;
-  --library-header-action-size: 42px;
-  min-height: calc(var(--space-lg) + var(--library-header-action-size) + var(--space-sm));
-  padding: var(--space-lg) var(--space-xl) var(--space-sm) 0;
+  min-height: calc(var(--space-sm) + var(--header-height));
+  padding: var(--space-sm) var(--space-md) 0 0;
 }
 
 .home-header .brand {
-  align-self: flex-start;
   height: var(--brand-height);
+  min-width: 146px;
   min-height: var(--brand-height);
-  margin-top: calc((var(--library-header-action-size) - var(--brand-height)) / 2);
   gap: var(--space-sm);
   padding-right: var(--space-lg);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 7px 7px 0;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .home-content {
@@ -428,20 +422,13 @@ img.home-cover {
 }
 
 .library-header-button {
-  width: 42px;
-  height: 42px;
-  border: 0;
-  font: inherit;
-  letter-spacing: 2px;
-}
-
-.library-header-button svg {
-  width: 22px;
-  height: 22px;
+  width: 40px;
+  height: 40px;
 }
 
 .library-subheader {
-  padding-bottom: var(--space-sm);
+  min-height: calc(var(--space-sm) + var(--header-height));
+  padding: var(--space-sm) var(--space-md) 0 var(--space-lg);
 }
 
 .library-content {
@@ -508,12 +495,14 @@ img.home-cover {
 
 .library-segments {
   display: flex;
+  gap: 4px;
   margin-top: 22px;
   padding: 4px;
   border-radius: 12px;
-  background: var(--library-surface);
+  background: var(--glass-track);
   color: var(--library-meta);
   font-size: 12px;
+  line-height: 18px;
   text-align: center;
 }
 
@@ -524,7 +513,7 @@ img.home-cover {
 }
 
 .library-segment-current {
-  background: #343434;
+  background: var(--glass-selected);
   color: var(--text);
 }
 
@@ -672,13 +661,16 @@ img.home-cover {
 
 .library-play-button {
   width: 100%;
-  min-height: 48px;
-  border: 1px solid var(--library-line);
+  min-height: 50px;
+  border: 0.6px solid var(--glass-selected);
   border-radius: 999px;
-  background: var(--library-surface);
+  background: var(--nav-surface);
   color: var(--text);
   font: inherit;
   font-size: 14px;
+  font-weight: 500;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
 }
 
 .login-content :is(h3, p) {

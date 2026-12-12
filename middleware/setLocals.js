@@ -55,7 +55,8 @@ async function setLocals(req, res, next) {
   res.locals.headerBack = null;
   res.locals.headerLabel = null;
   res.locals.headerHref = null;
-  res.locals.showHeaderMore = false;
+  // 헤더의 더보기(…) 버튼이 갈 주소. 갈 곳이 있는 화면만 넘긴다
+  res.locals.headerMoreHref = null;
   next();
 }
 
