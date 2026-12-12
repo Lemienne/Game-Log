@@ -33,6 +33,7 @@ test("홈은 현재 사용자 데이터와 자동 Steam 동기화 상태를 그�
   assert.equal(response.locals.playing.length, 1);
   assert.equal(response.locals.playing[0].playtimeText, "1시간 5분");
   assert.equal(response.locals.entries[0].href, "/games/example?tab=journal#records");
+  assert.equal(response.locals.entries[0].metaText, "12.03 · 플레이 일지");
   assert.equal(response.locals.queue.length, 0);
   assert.equal(response.locals.autoSync, true);
   assert.match(response.locals.steamStatusText, /동기화가 실패/);

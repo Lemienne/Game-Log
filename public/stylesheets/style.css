@@ -3,22 +3,29 @@
   --background: #090909;
   --text: #f7f7fb;
   --muted: #d5d5d5;
-  --accent: #35b1f5;
+  --accent: #32b8fa;
   --error: #ff646c;
   --success: #31ce7a;
-  --brand: #502bb9;
-  --nav-surface: rgb(255 255 255 / 5%);
+  --brand: #4b2bb9;
+  --star: #ffe318;
+  --nav-surface: rgb(255 255 255 / 10%);
   --nav-edge: rgb(255 255 255 / 48%);
   --nav-edge-faint: rgb(255 255 255 / 8%);
-  --tab-highlight: rgb(0 0 0 / 28%);
+  --tab-highlight: rgb(0 0 0 / 30%);
   --surface: #171717;
-  --meta: #a7a7ad;
+  --glass-tile: rgb(255 255 255 / 9%);
+  --glass-card: rgb(255 255 255 / 6%);
+  --glass-track: rgb(255 255 255 / 8%);
+  --glass-selected: rgb(255 255 255 / 14%);
+  --line: #353537;
+  --meta: #99999f;
   --poster: #253244;
   --space-sm: 8px;
   --space-md: 12px;
   --space-lg: 16px;
   --space-xl: 20px;
   --tab-height: 60px;
+  --header-height: 54px;
   --bottom-inset: calc(env(safe-area-inset-bottom, 0px) + var(--space-md));
 }
 
@@ -120,15 +127,14 @@ body {
 }
 
 .tab-bar {
-  -webkit-backdrop-filter: blur(3px) saturate(125%);
-  backdrop-filter: blur(3px) saturate(125%);
+  -webkit-backdrop-filter: blur(2px) saturate(125%);
+  backdrop-filter: blur(2px) saturate(125%);
 }
 
 .search-link {
   display: grid;
   place-items: center;
-  background: rgb(255 255 255 / 17%);
-  color: var(--muted);
+  color: var(--text);
 }
 
 .tab-bar::before,
@@ -148,7 +154,7 @@ body {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
-  padding: 4px 6px;
+  padding: 4px;
   list-style: none;
 }
 
@@ -160,11 +166,11 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 4px;
   border-radius: 999px;
   color: var(--text);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 15px;
   text-decoration: none;
 }
@@ -176,16 +182,8 @@ body {
   fill: currentColor;
 }
 
-.tab-link > * {
-  transform: translateY(5px);
-}
-
-.tab-link > .tab-icon {
-  transform: translateY(3px);
-}
-
 .tab-icon--account {
-  fill: var(--muted);
+  fill: var(--brand);
 }
 
 .tab-link[aria-current="page"] {
@@ -195,35 +193,30 @@ body {
 .tab-link[aria-current="page"]::before {
   position: absolute;
   z-index: -1;
-  inset: 0 5%;
+  inset: 0;
   border-radius: inherit;
   background: var(--tab-highlight);
   content: "";
 }
 
-.tab-link[aria-current="page"] .tab-icon {
-  fill: currentColor;
-}
-
 .home-header {
   --brand-height: 36px;
-  --library-header-action-size: 42px;
-  min-height: calc(var(--space-lg) + var(--library-header-action-size) + var(--space-sm));
-  padding: var(--space-lg) var(--space-xl) var(--space-sm) 0;
+  min-height: calc(var(--space-sm) + var(--header-height));
+  padding: var(--space-sm) var(--space-md) 0 0;
 }
 
 .home-header .brand {
-  align-self: flex-start;
   height: var(--brand-height);
+  min-width: 146px;
   min-height: var(--brand-height);
-  margin-top: calc((var(--library-header-action-size) - var(--brand-height)) / 2);
   gap: var(--space-sm);
   padding-right: var(--space-lg);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 7px 7px 0;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .home-content {
-  --home-surface: var(--surface);
   --poster-surface: var(--poster);
   --home-meta: var(--meta);
   --library-meta: var(--home-meta);
@@ -242,7 +235,7 @@ body {
 
 .home-section > :is(h1, h2) {
   font-size: 20px;
-  line-height: 1.35;
+  line-height: 28px;
 }
 
 .home-eyebrow,
@@ -253,14 +246,22 @@ body {
 .home-eyebrow,
 .home-meta {
   font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
 }
 
 .home-eyebrow + h1 {
   margin-top: 4px;
 }
 
+.home-section .home-subtitle {
+  margin-top: 4px;
+  color: var(--home-meta);
+  line-height: 24px;
+}
+
 .home-rail,
-.home-queue {
+.home-section .game-row-list {
   margin: 24px 0 0;
   padding: 0;
   list-style: none;
@@ -295,7 +296,7 @@ body {
   aspect-ratio: 218 / 308;
   grid-template-rows: minmax(0, 1fr) auto;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--poster-surface);
 }
 
@@ -310,8 +311,8 @@ body {
 
 .playing-details {
   display: grid;
-  gap: 3px;
-  padding: var(--space-sm) var(--space-md) var(--space-md);
+  gap: 4px;
+  padding: var(--space-sm) var(--space-md);
   background: rgb(0 0 0 / 46%);
 }
 
@@ -335,16 +336,25 @@ body {
 
 .home-content .playing-details {
   align-self: end;
-  background: rgb(0 0 0 / 55%);
+  min-height: 84px;
+  align-content: start;
+  background: rgb(0 0 0 / 58%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
-.playing-details h2,
-.queue-item h3 {
+.playing-details h2 {
+  overflow: hidden;
   font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .playing-time {
   font-size: 12px;
+  line-height: 18px;
 }
 
 .home-section-link {
@@ -368,31 +378,47 @@ body {
 .memo-card {
   display: grid;
   width: 164px;
-  min-height: 128px;
+  height: 128px;
   align-content: start;
   gap: var(--space-sm);
   padding: var(--space-lg);
+  overflow: hidden;
   border-radius: 16px;
-  background: var(--home-surface);
+  background: var(--glass-tile);
   font-size: 14px;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
-.memo-card h3 {
-  color: var(--accent);
+.memo-card-game,
+.memo-card-meta {
+  overflow: hidden;
   font-size: 11px;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.home-queue {
-  display: grid;
-  gap: var(--space-md);
+.memo-card-game {
+  color: var(--accent);
 }
 
-.queue-item {
-  display: grid;
-  grid-template-columns: 48px 1fr;
-  align-items: center;
-  gap: var(--space-md);
+.memo-card-meta {
+  color: var(--meta);
+}
+
+/* 일지 제목은 두 줄까지만 보여 준다 */
+.memo-card-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 500;
+  line-height: 20px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.memo-rail {
+  gap: var(--space-lg);
 }
 
 img.home-cover {
@@ -401,16 +427,58 @@ img.home-cover {
   object-fit: cover;
 }
 
-.queue-item img.home-cover {
-  aspect-ratio: 48 / 66;
-  border-radius: 10px;
+.game-row-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.queue-item .poster-placeholder {
-  min-height: 66px;
+.game-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  min-height: 88px;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.game-row-cover {
+  width: 48px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.poster-placeholder.game-row-cover {
   padding: 4px;
-  border-radius: 10px;
   font-size: 10px;
+}
+
+.game-row-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.game-row-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-row-meta,
+.game-row-detail {
+  color: var(--meta);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.game-row-detail {
+  overflow-wrap: anywhere;
 }
 
 .visually-hidden {
@@ -428,20 +496,13 @@ img.home-cover {
 }
 
 .library-header-button {
-  width: 42px;
-  height: 42px;
-  border: 0;
-  font: inherit;
-  letter-spacing: 2px;
-}
-
-.library-header-button svg {
-  width: 22px;
-  height: 22px;
+  width: 40px;
+  height: 40px;
 }
 
 .library-subheader {
-  padding-bottom: var(--space-sm);
+  min-height: calc(var(--space-sm) + var(--header-height));
+  padding: var(--space-sm) var(--space-md) 0 var(--space-lg);
 }
 
 .library-content {
@@ -450,7 +511,6 @@ img.home-cover {
   --library-meta: var(--meta);
   --poster-surface: var(--poster);
   --home-meta: var(--library-meta);
-  --home-surface: var(--library-surface);
   padding: var(--space-md) var(--space-xl) var(--space-lg);
 }
 
@@ -575,12 +635,14 @@ summary.library-menu-entry::-webkit-details-marker {
 
 .library-segments {
   display: flex;
+  gap: 4px;
   margin-top: 22px;
   padding: 4px;
   border-radius: 12px;
-  background: var(--library-surface);
+  background: var(--glass-track);
   color: var(--library-meta);
   font-size: 12px;
+  line-height: 18px;
   text-align: center;
 }
 
@@ -591,7 +653,7 @@ summary.library-menu-entry::-webkit-details-marker {
 }
 
 .library-segment-current {
-  background: #343434;
+  background: var(--glass-selected);
   color: var(--text);
 }
 
@@ -772,23 +834,36 @@ summary.library-menu-entry::-webkit-details-marker {
 
 .library-detail-hero .library-poster {
   width: min(236px, 75%);
+  aspect-ratio: 236 / 318;
+}
+
+.library-detail-hero h1 {
+  line-height: 28px;
 }
 
 .library-detail-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
-  margin: 24px 0;
+  gap: var(--space-lg);
+  margin: 0;
 }
 
 .library-detail-facts dt {
   color: var(--library-meta);
   font-size: 12px;
+  line-height: 18px;
 }
 
 .library-detail-facts dd {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.game-info-facts dd {
   font-size: 14px;
+  line-height: 20px;
 }
 
 .library-rating {
@@ -796,19 +871,81 @@ summary.library-menu-entry::-webkit-details-marker {
   align-items: center;
   gap: var(--space-md);
   margin: 0 0 20px;
-  color: #ffe000;
+  color: var(--star);
   font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.rating-stars {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  color: var(--star);
+  white-space: nowrap;
+}
+
+/* 채운 별은 빈 별 위에 겹쳐 두고 너비로 0.5점씩 보여 준다 */
+.rating-stars-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+.rating-stars--1 .rating-stars-fill {
+  width: 10%;
+}
+
+.rating-stars--2 .rating-stars-fill {
+  width: 20%;
+}
+
+.rating-stars--3 .rating-stars-fill {
+  width: 30%;
+}
+
+.rating-stars--4 .rating-stars-fill {
+  width: 40%;
+}
+
+.rating-stars--5 .rating-stars-fill {
+  width: 50%;
+}
+
+.rating-stars--6 .rating-stars-fill {
+  width: 60%;
+}
+
+.rating-stars--7 .rating-stars-fill {
+  width: 70%;
+}
+
+.rating-stars--8 .rating-stars-fill {
+  width: 80%;
+}
+
+.rating-stars--9 .rating-stars-fill {
+  width: 90%;
+}
+
+.rating-stars--10 .rating-stars-fill {
+  width: 100%;
 }
 
 .library-play-button {
   width: 100%;
-  min-height: 48px;
-  border: 1px solid var(--library-line);
+  min-height: 50px;
+  border: 0.6px solid var(--glass-selected);
   border-radius: 999px;
-  background: var(--library-surface);
+  background: var(--nav-surface);
   color: var(--text);
   font: inherit;
   font-size: 14px;
+  font-weight: 500;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
 }
 
 .login-content :is(h3, p) {
@@ -905,20 +1042,24 @@ summary.library-menu-entry::-webkit-details-marker {
   grid-column: 1 / -1;
 }
 
-.game-detail-section {
+.game-detail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
   margin-top: 24px;
 }
 
-.game-detail-section h2 {
-  margin-bottom: var(--space-md);
+.game-detail-body > .library-rating {
+  margin: 0;
 }
 
-.game-detail-section .library-detail-facts {
-  margin: 0;
+.game-detail-section h2 {
+  margin-bottom: var(--space-lg);
+  line-height: 28px;
 }
 
 .game-detail-summary {
-  margin: 0;
+  margin: var(--space-lg) 0 0;
   color: var(--muted);
   font-size: 14px;
   white-space: pre-line;
@@ -958,14 +1099,17 @@ summary.library-menu-entry::-webkit-details-marker {
   background: var(--brand);
 }
 
-.game-detail-section .library-segments {
-  margin-bottom: 20px;
+.game-detail-records .library-segments {
+  margin: 0 0 24px;
+}
+
+.game-detail-records .home-rail {
+  margin-top: 0;
 }
 
 .game-edit-link {
   display: grid;
   place-items: center;
-  margin-top: var(--space-lg);
   text-decoration: none;
 }
 
@@ -1066,8 +1210,10 @@ summary.library-menu-entry::-webkit-details-marker {
 }
 
 .journal-entry {
-  gap: var(--space-sm);
-  padding: 16px;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: 16px;
+  background: var(--glass-card);
 }
 
 .journal-entry :is(h3, p) {
@@ -1075,30 +1221,33 @@ summary.library-menu-entry::-webkit-details-marker {
 }
 
 .journal-entry h3 {
-  font-size: 16px;
+  font-size: 20px;
+  line-height: 28px;
 }
 
 .library-content .journal-entry-game {
   justify-self: start;
   color: var(--accent);
   font-size: 12px;
+  line-height: 18px;
 }
 
 .journal-entry-body {
-  color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
+  line-height: 24px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .journal-entry-meta {
   color: var(--library-meta);
+  line-height: 18px;
 }
 
 .library-content .journal-entry-meta a {
   margin: 0 calc(-1 * var(--space-sm));
   padding: var(--space-md) var(--space-sm);
-  color: var(--accent);
+  color: inherit;
 }
 
 .library-content .journal-list {
@@ -1109,6 +1258,96 @@ summary.library-menu-entry::-webkit-details-marker {
 .journal-list-heading {
   margin: 32px 0 var(--space-md);
   font-size: 16px;
+}
+
+.record-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+}
+
+.record-content h1 {
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.record-content h2 {
+  line-height: 28px;
+}
+
+.record-content :is(.library-segments, .home-rail, .flash-message) {
+  margin: 0;
+}
+
+.record-content .library-empty {
+  padding: 0;
+}
+
+.goal-message:empty {
+  display: none;
+}
+
+.goal-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.goal-check-toggle {
+  display: flex;
+  flex: none;
+}
+
+/* 완료 버튼은 동그라미로 그리고, 완료된 목표는 파란 원으로 채운다 */
+.goal-check-button {
+  width: 20px;
+  height: 20px;
+  margin: 4px 0;
+  padding: 0;
+  border: 1.5px solid var(--meta);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.goal-check-done .goal-check-button {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.goal-check-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.goal-check-text p {
+  margin: 0;
+}
+
+.library-content .goal-check-game {
+  justify-self: start;
+  color: var(--meta);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.goal-check-delete {
+  padding: var(--space-sm) 0 var(--space-sm) var(--space-sm);
+  border: 0;
+  background: transparent;
+  color: var(--error);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .stats-summary {
@@ -1457,7 +1696,9 @@ summary.library-menu-entry::-webkit-details-marker {
 
 .review-count {
   color: var(--library-meta);
-  font-size: 14px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
 }
 
 .review-list {
@@ -1467,6 +1708,7 @@ summary.library-menu-entry::-webkit-details-marker {
 
 .review-card {
   width: auto;
+  height: auto;
   min-height: 0;
 }
 
@@ -1475,6 +1717,7 @@ summary.library-menu-entry::-webkit-details-marker {
 }
 
 .review-card h3 {
+  color: var(--accent);
   font-size: 14px;
 }
 
@@ -1555,19 +1798,11 @@ summary.library-menu-entry::-webkit-details-marker {
     text-align: left;
   }
 
-  .game-detail .library-detail-facts {
-    margin-top: 0;
-  }
-
-  .game-detail :is(.library-edit-form, .library-delete-form, .journal-list) {
+  .game-detail :is(.library-edit-form, .library-delete-form) {
     max-width: none;
   }
 
-  .goal-card {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .goal-card > p {
-    grid-column: 1 / -1;
+  .game-detail-body {
+    margin-top: 0;
   }
 }

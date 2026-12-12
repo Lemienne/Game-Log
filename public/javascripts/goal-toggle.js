@@ -4,7 +4,7 @@ const toggleForms = document.querySelectorAll("[data-goal-toggle]");
 
 const GOAL_TOGGLE_FAILED_TEXT = "목표 상태를 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
-// 서버가 돌려준 완료 상태를 숨은 값, 버튼, 상태 글자, 안내 문구에 반영한다
+// 서버가 돌려준 완료 상태를 숨은 값, 버튼, 체크 표시, 상태 글자, 안내 문구에 반영한다
 function showDoneState(form, button, isDone) {
   let buttonText = "완료 표시";
   let statusText = "진행 중";
@@ -17,8 +17,10 @@ function showDoneState(form, button, isDone) {
 
   // 다음에 누르면 반대 상태를 보내도록 숨은 값을 바꾼다
   form.elements.isDone.value = String(!isDone);
-  button.textContent = buttonText;
+  // 버튼은 동그라미 모양이라 글자 대신 aria-label로 동작을 알려 준다
+  button.setAttribute("aria-label", buttonText);
   const goalItem = form.closest("li");
+  goalItem.classList.toggle("goal-check-done", isDone);
   const goalStatus = goalItem.querySelector("[data-goal-status]");
   goalStatus.textContent = statusText;
   goalMessage.textContent = messageText;

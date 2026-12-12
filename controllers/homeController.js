@@ -2,12 +2,12 @@ const JournalEntry = require("../models/JournalEntry");
 const UserGame = require("../models/UserGame");
 const { PLATFORM_LABELS } = require("../config/constants");
 const { getCoverUrl } = require("../services/gameCatalog");
-const { formatPlaytime, formatDateOnly, formatKoreanDate } = require("../services/displayFormat");
+const { formatPlaytime, formatKoreanDate } = require("../services/displayFormat");
 const { needsAutoSync } = require("../services/steamSync");
+const journalController = require("./journalController");
 
 // 홈의 각 구역(플레이 중, 예정, 최근 일지)에 보여 줄 최대 개수
 const HOME_SECTION_ITEM_LIMIT = 6;
-const BODY_PREVIEW_LENGTH = 120;
 const COVER_SIZE = "cover_big";
 
 const PLAYING_STATUS = "playing";
@@ -97,27 +97,14 @@ function toGameCards(userGames) {
   return cards;
 }
 
-// 일지 본문이 길면 앞부분만 잘라 "…"을 붙인다
-function buildBodyPreview(body) {
-  if (body.length > BODY_PREVIEW_LENGTH) {
-    return body.slice(0, BODY_PREVIEW_LENGTH) + "…";
-  }
-  return body;
-}
-
 function getGameRecordsHref(gameId) {
   return "/games/" + gameId + "?tab=journal#records";
 }
 
-// 일지를 일지 카드에 바로 출력할 값으로 바꾼다
+// 일지를 일지 타일에 출력할 값으로 바꾼다. 타일을 누르면 그 게임의 일지 탭으로 간다
 function toJournalCard(entry) {
-  return {
-    title: entry.title,
-    gameTitle: entry.game.title,
-    href: getGameRecordsHref(entry.game._id),
-    body: buildBodyPreview(entry.body),
-    dateText: formatDateOnly(entry.playedOn),
-  };
+  const href = getGameRecordsHref(entry.game._id);
+  return journalController.buildNoteTile(entry, entry.game.title, href);
 }
 
 // 연결된 게임이 지워진 일지는 빼고 카드로 바꾼다
@@ -162,6 +149,8 @@ async function index(req, res) {
 
   res.render("index", {
     title: "GameLog",
+    headerLabel: "Game Log",
+    headerHref: "/",
     showSearch: true,
     autoSync,
     steamStatusText: buildSteamStatusText(steam),

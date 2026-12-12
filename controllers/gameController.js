@@ -54,7 +54,7 @@ function buildGameDetail(game) {
 }
 
 // 내 라이브러리 항목을 화면용 값으로 바꾼다. 항목이 없으면 null
-function buildMyEntry(userGame) {
+function buildMyEntry(userGame, game) {
   if (!userGame) {
     return null;
   }
@@ -70,6 +70,7 @@ function buildMyEntry(userGame) {
     statusLabel: STATUS_LABELS[userGame.status],
     platformsText: platformLabels.length > 0 ? platformLabels.join(", ") : "없음",
     playtimeText: formatPlaytime(userGame.totalPlaytimeMinutes),
+    publishersText: joinNames(game.publishers),
   };
 }
 
@@ -111,14 +112,14 @@ function buildTabLinks(gameId, currentTab) {
 }
 
 // 고른 탭에 보여 줄 값을 만든다. 탭마다 필요한 조회만 한다
-async function buildTabData(tab, userGame) {
+async function buildTabData(tab, userGame, game) {
   if (tab === "journal") {
     const entries = await JournalEntry.find({ user: userGame.user, userGame: userGame._id })
       .sort({ playedOn: -1, createdAt: -1 });
     return {
       formAction: "/library/" + userGame._id + "/journal",
       values: { title: "", body: "", playedOn: journalController.getTodayText() },
-      entries: journalController.buildEntryItems(entries),
+      notes: journalController.buildNoteTiles(entries, game.title),
     };
   }
   if (tab === "goals") {
@@ -161,20 +162,31 @@ async function show(req, res) {
   // 내 기록(일지·목표·리뷰)은 라이브러리에 있는 게임에만 보여 준다
   const tab = readTab(req.query.tab);
   let tabData = {};
+  let myRating = null;
   if (userGame) {
-    tabData = await buildTabData(tab, userGame);
+    tabData = await buildTabData(tab, userGame, game);
+    myRating = await reviewController.buildMyRating(userGame);
   }
 
   // 공개 리뷰는 라이브러리에 없는 게임에서도 보여 준다
   const publicReviews = await reviewController.buildPublicReviewSection(game._id, req.user._id);
 
+  const myEntry = buildMyEntry(userGame, game);
+  // 헤더의 더보기(…)는 라이브러리에 있는 게임에서만 수정 화면으로 보낸다
+  let headerMoreHref = null;
+  if (myEntry) {
+    headerMoreHref = myEntry.editHref;
+  }
+
   res.render("games/show", {
     title: game.title,
     headerBack: "/library",
     showSearch: true,
+    headerMoreHref,
     game: buildGameDetail(game),
     showingCachedGame: refreshFailed,
-    myEntry: buildMyEntry(userGame),
+    myEntry,
+    myRating,
     statusOptions,
     platformOptions,
     defaultStatus: "none",
