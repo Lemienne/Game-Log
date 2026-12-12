@@ -105,14 +105,11 @@
                 <% } %>
               </ul>
             <% } else { %>
-              <div class="library-empty">
-                <p>다른 사용자의 공개 리뷰가 아직 없습니다.</p>
-                <% if (myEntry) { %>
-                  <a class="library-empty-link" href="/games/<%= game.id %>?tab=review#records">내 리뷰 관리</a>
-                <% } else { %>
-                  <a class="library-empty-link" href="#my-library">리뷰를 남기려면 라이브러리에 추가하기</a>
-                <% } %>
-              </div>
+              <% if (myEntry) { %>
+                <%- include("../partials/emptyState", { message: "다른 사용자의 공개 리뷰가 아직 없습니다.", linkHref: "/games/" + game.id + "?tab=review#records", linkLabel: "내 리뷰 관리" }) %>
+              <% } else { %>
+                <%- include("../partials/emptyState", { message: "다른 사용자의 공개 리뷰가 아직 없습니다.", linkHref: "#my-library", linkLabel: "리뷰를 남기려면 라이브러리에 추가하기" }) %>
+              <% } %>
             <% } %>
           </section>
         </div>

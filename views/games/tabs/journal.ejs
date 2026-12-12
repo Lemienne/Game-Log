@@ -5,9 +5,7 @@
 
 <h3 class="journal-list-heading">이 게임의 일지</h3>
 <% if (tabData.entries.length === 0) { %>
-  <div class="library-empty">
-    <p>아직 쓴 일지가 없습니다. 위 폼에서 첫 일지를 남겨 보세요.</p>
-  </div>
+  <%- include("../../partials/emptyState", { message: "아직 쓴 일지가 없습니다. 위 폼에서 첫 일지를 남겨 보세요." }) %>
 <% } else { %>
   <ul class="journal-list">
     <% for (const entry of tabData.entries) { %>

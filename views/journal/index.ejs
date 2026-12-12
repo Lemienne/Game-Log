@@ -10,10 +10,7 @@
       <section class="library-section" aria-labelledby="goals-heading">
         <h2 id="goals-heading">진행 중인 목표</h2>
         <% if (goals.length === 0) { %>
-          <div class="library-empty">
-            <p>진행 중인 목표가 없습니다. 라이브러리에서 게임을 골라 목표를 추가해 보세요.</p>
-            <a class="library-empty-link" href="/library">라이브러리로 가기</a>
-          </div>
+          <%- include("../partials/emptyState", { message: "진행 중인 목표가 없습니다. 라이브러리에서 게임을 골라 목표를 추가해 보세요.", linkHref: "/library", linkLabel: "라이브러리로 가기" }) %>
         <% } else { %>
           <ul class="journal-list">
             <% for (const goal of goals) { %>
@@ -28,10 +25,7 @@
       <section class="library-section" aria-labelledby="journal-heading">
         <h2 id="journal-heading">플레이 일지</h2>
         <% if (entries.length === 0) { %>
-          <div class="library-empty">
-            <p>아직 쓴 일지가 없습니다. 라이브러리에서 게임을 골라 첫 일지를 남겨 보세요.</p>
-            <a class="library-empty-link" href="/library">라이브러리로 가기</a>
-          </div>
+          <%- include("../partials/emptyState", { message: "아직 쓴 일지가 없습니다. 라이브러리에서 게임을 골라 첫 일지를 남겨 보세요.", linkHref: "/library", linkLabel: "라이브러리로 가기" }) %>
         <% } else { %>
           <ul class="journal-list">
             <% for (const entry of entries) { %>

@@ -8,10 +8,7 @@
       <h1>다음에 플레이할 게임</h1>
       <p class="library-subtitle">"예정"으로 표시한 게임을 추가한 순서대로 보여 줍니다.</p>
       <% if (items.length === 0) { %>
-        <div class="library-empty">
-          <p>아직 "예정"으로 표시한 게임이 없습니다. 라이브러리에서 다음에 플레이할 게임을 골라 보세요.</p>
-          <a class="library-empty-link" href="/library">라이브러리로 가기</a>
-        </div>
+        <%- include("../partials/emptyState", { message: '아직 "예정"으로 표시한 게임이 없습니다. 라이브러리에서 다음에 플레이할 게임을 골라 보세요.', linkHref: "/library", linkLabel: "라이브러리로 가기" }) %>
       <% } else { %>
         <ol class="queue-order">
           <% for (const [index, item] of items.entries()) { %>

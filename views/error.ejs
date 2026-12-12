@@ -9,11 +9,11 @@
 <html lang="ko">
   <%- include("partials/head", { title: pageTitle }) %>
   <body class="<%= hasNavigation ? 'has-navigation' : '' %>">
-    <%- include("partials/header") %>
+    <%- include("partials/header", { headerLabel: "Game Log" }) %>
     <main class="page-content error-page">
       <p class="error-status"><%= statusCode %></p>
       <h1 class="error-message"><%= errorMessage %></h1>
-      <a class="error-home-link" href="/">홈으로 돌아가기</a>
+      <a class="library-play-button login-submit error-home-link" href="/">홈으로 돌아가기</a>
       <% if (errorStack) { %>
         <pre class="error-stack"><%= errorStack %></pre>
       <% } %>

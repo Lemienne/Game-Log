@@ -21,7 +21,7 @@
       <% } %>
     </ul>
   <% } else { %>
-    <p class="library-empty">플레이 중인 게임이 없습니다. <a href="/library">라이브러리에서 게임 고르기</a></p>
+    <%- include("emptyState", { message: "플레이 중인 게임이 없습니다.", linkHref: "/library", linkLabel: "라이브러리에서 게임 고르기" }) %>
   <% } %>
 </section>
 
@@ -38,7 +38,7 @@
       <% } %>
     </ul>
   <% } else { %>
-    <p class="library-empty">아직 작성한 일지가 없습니다. <a href="/library">게임을 골라 일지 작성하기</a></p>
+    <%- include("emptyState", { message: "아직 작성한 일지가 없습니다.", linkHref: "/library", linkLabel: "게임을 골라 일지 작성하기" }) %>
   <% } %>
 </section>
 
@@ -63,7 +63,7 @@
       <% } %>
     </ul>
   <% } else { %>
-    <p class="library-empty">예정 게임이 없습니다. <a href="/library">라이브러리에서 게임 고르기</a></p>
+    <%- include("emptyState", { message: "예정 게임이 없습니다.", linkHref: "/library", linkLabel: "라이브러리에서 게임 고르기" }) %>
   <% } %>
 </section>
 

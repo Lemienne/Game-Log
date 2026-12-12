@@ -3,13 +3,11 @@
 <h3 class="journal-list-heading">이 게임의 목표</h3>
 <p data-goal-message role="status"></p>
 <% if (tabData.goals.length === 0) { %>
-  <div class="library-empty">
-    <p>아직 목표가 없습니다. 위에서 첫 목표를 추가해 보세요.</p>
-  </div>
+  <%- include("../../partials/emptyState", { message: "아직 목표가 없습니다. 위에서 첫 목표를 추가해 보세요." }) %>
 <% } else { %>
   <ul class="journal-list">
     <% for (const goal of tabData.goals) { %>
-      <li class="prototype-panel journal-entry">
+      <li class="prototype-panel journal-entry goal-card">
         <p class="journal-entry-body"><%= goal.text %></p>
         <p data-goal-status><%= goal.isDone ? "완료" : "진행 중" %></p>
         <form method="post" action="/goals/<%= goal._id %>?_method=PATCH" data-goal-toggle data-goal-url="/goals/<%= goal._id %>">
