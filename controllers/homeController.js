@@ -31,10 +31,10 @@ async function findPlayingGames(userId) {
   return userGames;
 }
 
-// 예정 게임은 먼저 담은 것부터 가져온다
+// 예정 게임은 리스트업 순서대로 가져온다. 순서가 없는 예전 항목은 먼저 담은 것부터 앞에 온다
 async function findQueueGames(userId) {
   const userGames = await UserGame.find({ user: userId, status: QUEUE_STATUS })
-    .sort({ createdAt: 1, _id: 1 })
+    .sort({ queueOrder: 1, createdAt: 1, _id: 1 })
     .limit(HOME_SECTION_ITEM_LIMIT)
     .populate("game")
     .lean();

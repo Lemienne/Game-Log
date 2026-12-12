@@ -24,6 +24,7 @@ const userGameSchema = new mongoose.Schema(
     ownerships: { type: [ownershipSchema], default: [] }, // 위시리스트는 비어 있다
     totalPlaytimeMinutes: { type: Number, default: 0 }, // ownerships 합계. 저장할 때 다시 계산
     completedAt: Date, // 상태가 completed로 바뀐 시각
+    queueOrder: Number, // 리스트업 순서. 작을수록 앞이고 예정이 아니면 없다
   },
   { timestamps: true }
 );
@@ -38,6 +39,18 @@ userGameSchema.pre("save", function () {
 userGameSchema.pre("save", function () {
   if (this.isModified("status") && this.status === "completed") {
     this.completedAt = new Date();
+  }
+});
+
+// 저장 직전: 이번에 예정이 되면 리스트업 맨 아래에 붙이고, 예정에서 빠지면 순서를 지운다
+userGameSchema.pre("save", function () {
+  if (!this.isModified("status")) {
+    return;
+  }
+  if (this.status === "backlog") {
+    this.queueOrder = Date.now();
+  } else {
+    this.queueOrder = undefined;
   }
 });
 
