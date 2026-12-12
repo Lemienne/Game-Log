@@ -6,6 +6,7 @@ const Goal = require("../models/Goal");
 const Review = require("../models/Review");
 const PlaytimeSnapshot = require("../models/PlaytimeSnapshot");
 const { getCoverUrl } = require("../services/gameCatalog");
+const { formatPlaytime } = require("../services/displayFormat");
 const { STATUSES, STATUS_LABELS, PLATFORMS, PLATFORM_LABELS } = require("../config/constants");
 
 const WISHLIST_STATUS = "wishlist";
@@ -27,7 +28,6 @@ const SORT_OPTIONS = [
   { value: "playtime", label: "플레이 시간순" },
 ];
 
-const NO_PLAYTIME_TEXT = "아직 플레이하지 않음";
 const FILTER_EMPTY_MESSAGE = "조건에 맞는 게임이 없습니다.";
 const OWNED_EMPTY_MESSAGE = "아직 라이브러리에 담은 게임이 없습니다.";
 const WISHLIST_EMPTY_MESSAGE = "위시리스트에 담은 게임이 없습니다.";
@@ -132,22 +132,6 @@ function removeMissingGames(userGames) {
     }
   }
   return result;
-}
-
-// 분을 "12시간 30분" 형태로 바꾼다
-function formatPlaytime(minutes) {
-  if (minutes === 0) {
-    return NO_PLAYTIME_TEXT;
-  }
-  const hours = Math.floor(minutes / 60);
-  const restMinutes = minutes % 60;
-  if (hours === 0) {
-    return restMinutes + "분";
-  }
-  if (restMinutes === 0) {
-    return hours + "시간";
-  }
-  return hours + "시간 " + restMinutes + "분";
 }
 
 function formatPlatforms(ownerships) {

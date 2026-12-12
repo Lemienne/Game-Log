@@ -15,7 +15,6 @@ const QUEUE_STATUS = "backlog";
 const SYNC_ERROR_STATUS = "error";
 const SYNC_PRIVATE_OR_EMPTY_STATUS = "private_or_empty";
 
-const NO_PLAYTIME_TEXT = "아직 플레이하지 않음";
 const STEAM_NOT_LINKED_TEXT = "Steam 계정이 연결되지 않았습니다.";
 const STEAM_SYNC_ERROR_TEXT = "마지막 Steam 동기화가 실패했습니다.";
 const STEAM_PRIVATE_OR_EMPTY_TEXT = "Steam 보유 게임을 받지 못했습니다.";
@@ -71,14 +70,6 @@ function formatPlatforms(ownerships) {
   return labels.join(" · ");
 }
 
-// 플레이 시간이 없으면 안내 문구를, 있으면 "12시간 30분" 형태를 돌려준다
-function formatTotalPlaytime(minutes) {
-  if (!minutes) {
-    return NO_PLAYTIME_TEXT;
-  }
-  return formatPlaytime(minutes);
-}
-
 // 예정 카드에 한 줄로 보여 줄 "플랫폼 · 플레이 시간" 문구를 만든다
 function buildMetaText(platformsText, playtimeText) {
   if (platformsText === "") {
@@ -91,7 +82,7 @@ function buildMetaText(platformsText, playtimeText) {
 function toGameCard(userGame) {
   const game = userGame.game;
   const platformsText = formatPlatforms(userGame.ownerships);
-  const playtimeText = formatTotalPlaytime(userGame.totalPlaytimeMinutes);
+  const playtimeText = formatPlaytime(userGame.totalPlaytimeMinutes);
 
   return {
     title: game.title,

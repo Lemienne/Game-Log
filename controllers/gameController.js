@@ -4,6 +4,7 @@ const Game = require("../models/Game");
 const UserGame = require("../models/UserGame");
 const JournalEntry = require("../models/JournalEntry");
 const gameCatalog = require("../services/gameCatalog");
+const { formatPlaytime } = require("../services/displayFormat");
 const journalController = require("./journalController");
 const goalController = require("./goalController");
 const reviewController = require("./reviewController");
@@ -30,22 +31,6 @@ function formatReleaseDate(date) {
   const month = date.getUTCMonth() + 1;
   const day = date.getUTCDate();
   return year + "년 " + month + "월 " + day + "일";
-}
-
-// 플레이 시간(분)을 "3시간 20분" 형태로 바꾼다
-function formatPlaytime(minutes) {
-  if (minutes === 0) {
-    return "아직 플레이하지 않음";
-  }
-  const hours = Math.floor(minutes / 60);
-  const restMinutes = minutes % 60;
-  if (hours === 0) {
-    return restMinutes + "분";
-  }
-  if (restMinutes === 0) {
-    return hours + "시간";
-  }
-  return hours + "시간 " + restMinutes + "분";
 }
 
 // 이름 목록을 쉼표로 잇는다. 비어 있으면 "정보 없음"
