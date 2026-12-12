@@ -14,6 +14,7 @@ const CREATED_MESSAGE = "일지를 저장했습니다.";
 const UPDATED_MESSAGE = "일지를 수정했습니다.";
 const DELETED_MESSAGE = "일지를 삭제했습니다.";
 const NOTE_KIND_TEXT = "플레이 일지";
+const QUICK_JOURNAL_PICK_HREF = "/journal/new";
 
 // 문자열이 아닌 값(객체 등)은 빈 문자열로 바꿔 쿼리 연산자 주입을 막는다
 function readText(value) {
@@ -145,7 +146,7 @@ async function findGame(gameId) {
 function renderForm(res, status, options) {
   res.status(status).render("journal/form", {
     title: options.pageTitle,
-    headerBack: getGameRecordsHref(options.game._id),
+    headerBack: options.backHref,
     pageTitle: options.pageTitle,
     gameTitle: options.game.title,
     formAction: options.formAction,
@@ -155,9 +156,11 @@ function renderForm(res, status, options) {
   });
 }
 
-function renderCreateForm(res, status, userGame, game, values, errors) {
+// backHref는 헤더의 뒤로 버튼이 갈 주소다
+function renderCreateForm(res, status, userGame, game, values, errors, backHref) {
   renderForm(res, status, {
     pageTitle: "일지 작성",
+    backHref,
     game,
     formAction: "/library/" + userGame._id + "/journal",
     deleteAction: null,
@@ -169,12 +172,23 @@ function renderCreateForm(res, status, userGame, game, values, errors) {
 function renderEditForm(res, status, entry, game, values, errors) {
   renderForm(res, status, {
     pageTitle: "일지 수정",
+    backHref: getGameRecordsHref(game._id),
     game,
     formAction: "/journal/" + entry._id + "?_method=PUT",
     deleteAction: "/journal/" + entry._id + "?_method=DELETE",
     values,
     errors,
   });
+}
+
+// 게임 고르기 화면에서 고른 게임의 빈 작성 폼. 뒤로 가면 고르기 화면으로 돌아간다
+async function newForm(req, res) {
+  const userGame = req.userGame;
+
+  const game = await findGame(userGame.game);
+  const values = { title: "", body: "", playedOn: getTodayText() };
+
+  renderCreateForm(res, 200, userGame, game, values, [], QUICK_JOURNAL_PICK_HREF);
 }
 
 async function create(req, res) {
@@ -198,7 +212,8 @@ async function create(req, res) {
   const errors = await checkEntry(entry, playedOn);
   if (errors.length > 0) {
     const game = await findGame(userGame.game);
-    return renderCreateForm(res, 400, userGame, game, values, errors);
+    const backHref = getGameRecordsHref(game._id);
+    return renderCreateForm(res, 400, userGame, game, values, errors, backHref);
   }
 
   await entry.save();
@@ -250,6 +265,7 @@ async function destroy(req, res) {
 }
 
 module.exports = {
+  newForm,
   create,
   edit,
   update,

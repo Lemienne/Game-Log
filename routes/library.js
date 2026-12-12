@@ -18,6 +18,7 @@ router.get("/:id/edit", loadOwnedUserGame, libraryController.edit);
 router.put("/:id", loadOwnedUserGame, libraryController.update);
 router.put("/:id/status", loadOwnedUserGame, libraryStatusController.updateStatus);
 router.delete("/:id", loadOwnedUserGame, libraryController.destroy);
+router.get("/:id/journal/new", loadOwnedUserGame, journalController.newForm);
 router.post("/:id/journal", loadOwnedUserGame, journalController.create);
 router.post("/:id/goals", loadOwnedUserGame, goalController.create);
 router.put("/:id/review", loadOwnedUserGame, reviewController.upsert);
