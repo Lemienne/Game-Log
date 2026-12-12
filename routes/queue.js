@@ -1,8 +1,8 @@
 const express = require("express");
-const libraryController = require("../controllers/libraryController");
+const queueController = require("../controllers/queueController");
 
 const router = express.Router();
 
-router.get("/", libraryController.queue);
+router.get("/", queueController.index);
 
 module.exports = router;

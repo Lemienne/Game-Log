@@ -488,6 +488,73 @@ img.home-cover {
   content: "";
 }
 
+.library-menu-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: currentColor;
+}
+
+summary.library-menu-entry {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.library-menu-entry::-webkit-details-marker {
+  display: none;
+}
+
+/* 펼치면 꺾쇠가 아래를 향한다 */
+.library-platforms[open] > .library-menu-entry::after {
+  transform: rotate(135deg);
+}
+
+.library-platform-list a,
+.library-platform-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 0;
+  padding-left: 40px;
+  border-bottom: 1px solid var(--library-line);
+  font-size: 14px;
+}
+
+.library-platform-empty {
+  color: var(--library-meta);
+}
+
+.library-recent {
+  margin-top: 24px;
+}
+
+.library-recent h2 {
+  margin-bottom: 24px;
+  line-height: 28px;
+}
+
+.library-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+}
+
+.library-recent-card {
+  display: grid;
+  gap: var(--space-sm);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.library-recent-card small {
+  line-height: 18px;
+}
+
+.library-recent-card .library-poster {
+  width: 100%;
+}
+
 .library-section {
   margin-top: 24px;
 }
@@ -528,12 +595,64 @@ img.home-cover {
   color: var(--text);
 }
 
+.library-content .library-page-title {
+  font-size: 22px;
+  line-height: 30px;
+}
+
 .library-list-header {
+  position: relative;
   display: flex;
-  justify-content: space-between;
-  margin: 24px 0 20px;
+  align-items: center;
+  gap: var(--space-lg);
+  margin: 24px 0;
   color: var(--library-meta);
   font-size: 12px;
+}
+
+.library-list-count {
+  flex: 1;
+}
+
+.library-dropdown-toggle {
+  color: var(--accent);
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+}
+
+.library-dropdown-toggle::-webkit-details-marker {
+  display: none;
+}
+
+/* 펼친 필터·정렬 목록은 아래 게임 목록을 밀지 않고 그 위에 겹쳐 보인다 */
+.library-dropdown-panel {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-sm));
+  right: 0;
+  left: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--library-line);
+  border-radius: 12px;
+  background: var(--library-surface);
+}
+
+.library-content .library-sort-list {
+  left: auto;
+  width: 180px;
+  padding: 4px 0;
+}
+
+.library-sort-list a {
+  display: block;
+  padding: 10px var(--space-lg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.library-sort-list a[aria-current] {
+  color: var(--accent);
 }
 
 .library-game-row {
@@ -547,8 +666,20 @@ img.home-cover {
 }
 
 .library-game-row .library-poster {
-  padding: 3px;
+  aspect-ratio: 3 / 4;
   font-size: 10px;
+}
+
+.library-game-row .poster-placeholder {
+  padding: 3px;
+}
+
+.library-row-title {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .library-game-row small {
@@ -578,7 +709,6 @@ img.home-cover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-sm);
-  margin-top: var(--space-lg);
 }
 
 .library-filter :is(select, input) {
@@ -729,6 +859,10 @@ img.home-cover {
   color: var(--library-meta);
 }
 
+.search-form input {
+  font-size: 14px;
+}
+
 .search-message {
   margin: 24px 0 0;
   color: var(--library-meta);
@@ -841,9 +975,59 @@ img.home-cover {
   list-style: none;
 }
 
+.queue-subtitle {
+  margin: 24px 0 0;
+  color: var(--library-meta);
+}
+
+.queue-content .queue-rail {
+  margin-top: 24px;
+}
+
+.queue-rail .playing-card {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* 커버 위에 아래쪽 설명 띠를 겹친다 */
+.queue-rail .playing-card > * {
+  grid-area: 1 / 1;
+}
+
+.queue-rail .playing-details {
+  align-self: end;
+  align-content: start;
+  min-height: 84px;
+  gap: 4px;
+  padding: var(--space-sm) var(--space-md);
+  background: rgb(0 0 0 / 58%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.queue-rail .playing-details :is(h2, p) {
+  margin: 0;
+}
+
+.queue-rail .playing-details h2 {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue-order-section {
+  margin-top: 24px;
+}
+
+.queue-order-section h2 {
+  margin-bottom: 24px;
+  line-height: 28px;
+}
+
 .queue-order-row {
   display: grid;
-  grid-template-columns: 26px 48px minmax(0, 1fr);
+  grid-template-columns: auto 48px minmax(0, 1fr);
   align-items: center;
   gap: var(--space-md);
   padding: 12px 0;
@@ -854,10 +1038,18 @@ img.home-cover {
 .queue-order-row strong {
   color: var(--accent);
   font-size: 20px;
+  font-variant-numeric: tabular-nums;
 }
 
 .queue-order-row .library-poster {
+  aspect-ratio: 3 / 4;
   font-size: 10px;
+}
+
+.queue-add-link {
+  display: grid;
+  place-items: center;
+  margin-top: 24px;
 }
 
 .queue-order-row small {
@@ -935,7 +1127,7 @@ img.home-cover {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-md);
-  margin: 20px 0 0;
+  margin: 24px 0 0;
 }
 
 .stats-counts div {
@@ -951,7 +1143,9 @@ img.home-cover {
 
 .stats-counts dd {
   margin: 0 0 4px;
+  font-size: 22px;
   font-weight: 700;
+  line-height: 30px;
 }
 
 .stats-list {
@@ -977,13 +1171,14 @@ img.home-cover {
 .stats-genre > div:first-child {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+  font-weight: 500;
 }
 
 .stats-meter {
   display: block;
   width: 100%;
-  height: 12px;
+  height: 8px;
   appearance: none;
 }
 
@@ -1026,6 +1221,10 @@ img.home-cover {
   gap: var(--space-lg);
 }
 
+.account-steam :is(p, form) {
+  margin: 0;
+}
+
 .account-steam-status {
   color: var(--library-meta);
 }
@@ -1044,6 +1243,7 @@ img.home-cover {
 
 .library-content .account-menu {
   margin-top: 24px;
+  border-top: 1px solid var(--library-line);
 }
 
 .account-logout {
@@ -1069,6 +1269,10 @@ img.home-cover {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-md);
+}
+
+.login-posters .library-poster {
+  aspect-ratio: 110 / 140;
 }
 
 .login-fields {
@@ -1310,16 +1514,12 @@ img.home-cover {
   }
 
   .library-filter {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr) auto;
+    left: auto;
+    width: 420px;
   }
 
-  .library-filter-search,
-  .library-filter-submit {
-    grid-column: auto;
-  }
-
-  .library-filter-submit {
-    padding: 0 24px;
+  .library-recent-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   .library-game-list,

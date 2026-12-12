@@ -1,0 +1,12 @@
+<a class="playing-card home-game-link" href="<%= game.href %>" draggable="false">
+  <% if (game.coverUrl) { %>
+    <img class="home-cover" src="<%= game.coverUrl %>" alt="" loading="lazy" data-cover-fallback draggable="false">
+  <% } else { %>
+    <span class="poster-placeholder" aria-hidden="true">커버 없음</span>
+  <% } %>
+  <div class="playing-details">
+    <p class="home-meta"><%= statusText %></p>
+    <h2><%= game.title %></h2>
+    <p class="playing-time"><%= game.playtimeText %></p>
+  </div>
+</a>

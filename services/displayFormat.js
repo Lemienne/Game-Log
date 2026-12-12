@@ -1,3 +1,5 @@
+const { PLATFORM_LABELS } = require("../config/constants");
+
 const NO_PLAYTIME_TEXT = "아직 플레이하지 않음";
 const KOREA_TIME_OFFSET_MS = 9 * 60 * 60 * 1000; // 한국 시간은 UTC+9
 
@@ -39,4 +41,13 @@ function formatKoreanDateTime(date) {
   return formatDateOnly(koreaTime) + " " + hours + ":" + minutes;
 }
 
-module.exports = { formatPlaytime, formatDateOnly, formatKoreanDate, formatKoreanDateTime };
+// 보유 정보의 플랫폼 이름을 ", "로 이어 한 줄로 만든다. 보유 정보가 없으면 빈 글자
+function formatPlatformLabels(ownerships) {
+  const labels = [];
+  for (const ownership of ownerships) {
+    labels.push(PLATFORM_LABELS[ownership.platform]);
+  }
+  return labels.join(", ");
+}
+
+module.exports = { formatPlaytime, formatDateOnly, formatKoreanDate, formatKoreanDateTime, formatPlatformLabels };
