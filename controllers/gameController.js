@@ -180,7 +180,7 @@ async function show(req, res) {
 
   res.render("games/show", {
     title: game.title,
-    headerBack: "/library",
+    headerBack: "/library/games",
     showSearch: true,
     headerMoreHref,
     game: buildGameDetail(game),
