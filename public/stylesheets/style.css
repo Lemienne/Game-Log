@@ -681,11 +681,11 @@ img.home-cover {
   font-size: 14px;
 }
 
-.prototype-content :is(h3, p) {
+.login-content :is(h3, p) {
   margin: 0;
 }
 
-.prototype-content .prototype-subtitle {
+.login-content .login-subtitle {
   margin: 24px 0;
   color: var(--library-meta);
 }
@@ -865,7 +865,7 @@ img.home-cover {
   margin-top: 4px;
 }
 
-.prototype-panel {
+.surface-panel {
   display: grid;
   gap: var(--space-md);
   padding: 20px;
@@ -1061,7 +1061,7 @@ img.home-cover {
   line-height: 1.3;
 }
 
-.login-preview .prototype-subtitle {
+.login-preview .login-subtitle {
   margin-top: 12px;
 }
 
