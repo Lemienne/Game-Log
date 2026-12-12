@@ -11,7 +11,7 @@
       <% } %>
     </ul>
   <% } else { %>
-    <%- include("emptyState", { message: "플레이 중인 게임이 없습니다.", linkHref: "/library", linkLabel: "라이브러리에서 게임 고르기" }) %>
+    <%- include("homeAddCard", { href: "/library", label: "플레이 중인 게임 추가" }) %>
   <% } %>
 </section>
 
@@ -24,7 +24,7 @@
       <% } %>
     </ul>
   <% } else { %>
-    <%- include("emptyState", { message: "아직 작성한 일지가 없습니다.", linkHref: "/library", linkLabel: "게임을 골라 일지 작성하기" }) %>
+    <%- include("homeAddCard", { href: "/journal/new", label: "메모 추가" }) %>
   <% } %>
 </section>
 
@@ -37,7 +37,7 @@
       <% } %>
     </ul>
   <% } else { %>
-    <%- include("emptyState", { message: "예정 게임이 없습니다.", linkHref: "/library", linkLabel: "라이브러리에서 게임 고르기" }) %>
+    <%- include("homeAddCard", { href: "/library", label: "다음 플레이 추가" }) %>
   <% } %>
 </section>
 
