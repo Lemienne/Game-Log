@@ -195,7 +195,8 @@ async function renderReviewForm(res, userGame, values, errors) {
 
 async function upsert(req, res) {
   const userGame = req.userGame;
-  const values = readReviewForm(req.body);
+  const body = req.body || {}; // 본문 없이 온 요청은 req.body가 undefined다
+  const values = readReviewForm(body);
 
   const rating = toRating(values.rating);
   if (Number.isNaN(rating)) {
