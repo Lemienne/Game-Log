@@ -244,8 +244,9 @@ function addSnapshotDocs(snapshotDocs, userId, userGameId, snapshots) {
   }
 }
 
-// 계획대로 항목을 만들고 고친 뒤 스냅샷을 한 번에 넣는다. 합계 훅을 위해 항상 save()한다
+// 계획대로 항목을 만들고 고친 뒤 항목과 스냅샷을 각각 한 번에 저장한다
 async function applyPlan(userId, plan) {
+  const userGames = [];
   const snapshotDocs = [];
 
   for (const item of plan.toCreate) {
@@ -255,16 +256,20 @@ async function applyPlan(userId, plan) {
       status: NEW_GAME_STATUS,
       ownerships: item.ownerships,
     });
-    await userGame.save();
+    userGames.push(userGame);
     addSnapshotDocs(snapshotDocs, userId, userGame._id, item.snapshots);
   }
 
   for (const item of plan.toUpdate) {
     item.userGame.ownerships = item.ownerships;
-    await item.userGame.save();
+    userGames.push(item.userGame);
     addSnapshotDocs(snapshotDocs, userId, item.userGame._id, item.snapshots);
   }
 
+  // bulkSave는 새 문서는 insert, 고친 문서는 update로 한 번에 보낸다. save()처럼 합계 훅과 검증도 실행한다
+  if (userGames.length > 0) {
+    await UserGame.bulkSave(userGames);
+  }
   if (snapshotDocs.length > 0) {
     await PlaytimeSnapshot.insertMany(snapshotDocs);
   }

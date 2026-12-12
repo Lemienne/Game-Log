@@ -405,9 +405,9 @@ async function fetchGameFieldsByIgdbIds(igdbIds) {
   return fieldsByIgdbId;
 }
 
-// IGDB에서 찾지 못한 Steam 게임을 Steam 이름과 커버 주소만으로 만든다
-function createSteamOnlyGame(app) {
-  return Game.create({
+// IGDB에서 찾지 못한 Steam 게임을 Steam 이름과 커버 주소만으로 만든다. 저장은 하지 않는다
+function buildSteamOnlyGame(app) {
+  return new Game({
     steamAppIds: [app.appId],
     title: app.name,
     coverUrl: STEAM_COVER_BASE_URL + app.appId + "/library_600x900.jpg",
@@ -416,15 +416,13 @@ function createSteamOnlyGame(app) {
   });
 }
 
-// 이미 있는 Game에 appid를 더해 저장한다
-async function addSteamAppId(game, appId) {
+// Game에 appid를 더한다. 저장은 하지 않는다
+function addSteamAppId(game, appId) {
   if (game.steamAppIds) {
     game.steamAppIds.push(appId);
   } else {
     game.steamAppIds = [appId];
   }
-  await game.save();
-  return game;
 }
 
 // [{ appId, name }]를 받아 appid → Game 대응을 돌려준다. 없는 Game은 IGDB로 매칭해 만든다
@@ -468,6 +466,7 @@ async function getBySteamApps(apps) {
   }
   const fieldsByIgdbId = await fetchGameFieldsByIgdbIds(missingIgdbIds);
 
+  const gamesToSave = [];
   for (const app of newApps) {
     const igdbId = igdbIdsByAppId.get(app.appId);
     const existingGame = gamesByIgdbId.get(igdbId);
@@ -475,16 +474,25 @@ async function getBySteamApps(apps) {
 
     let game;
     if (existingGame) {
-      game = await addSteamAppId(existingGame, app.appId);
+      game = existingGame;
+      addSteamAppId(game, app.appId);
     } else if (fields) {
       fields.steamAppIds = [app.appId];
-      game = await Game.create(fields);
+      game = new Game(fields);
       gamesByIgdbId.set(igdbId, game);
     } else {
-      game = await createSteamOnlyGame(app);
+      game = buildSteamOnlyGame(app);
+    }
+
+    // appid 2개가 같은 Game에 걸리면 목록에 한 번만 넣는다
+    if (!gamesToSave.includes(game)) {
+      gamesToSave.push(game);
     }
     gamesByAppId.set(app.appId, game);
   }
+
+  // 새 Game과 appid를 더한 Game을 한 번에 저장한다. bulkSave는 pre("validate") 훅을 건너뛰지만 여기서는 steamAppIds가 비지 않는다
+  await Game.bulkSave(gamesToSave);
   return gamesByAppId;
 }
 
