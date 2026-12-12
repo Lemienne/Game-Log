@@ -663,6 +663,10 @@ summary.library-menu-entry::-webkit-details-marker {
   margin: 24px 0;
   color: var(--library-meta);
   font-size: 12px;
+  /* 필터 글자가 길면 정렬·편집을 다음 줄 오른쪽으로 내린다 */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: var(--space-sm);
 }
 
 .library-list-count {
@@ -678,6 +682,11 @@ summary.library-menu-entry::-webkit-details-marker {
 
 .library-dropdown-toggle::-webkit-details-marker {
   display: none;
+}
+
+.library-content .library-edit-link {
+  color: var(--accent);
+  white-space: nowrap;
 }
 
 /* 펼친 필터·정렬 목록은 아래 게임 목록을 밀지 않고 그 위에 겹쳐 보인다 */
@@ -726,6 +735,24 @@ summary.library-menu-entry::-webkit-details-marker {
   align-items: center;
   gap: var(--space-md);
   padding: 12px 0;
+}
+
+/* 편집 화면의 행: 체크 상자까지 행 전체를 눌러 고른다 */
+.library-row-select {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.library-select-check {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand);
 }
 
 .library-game-row .library-poster {
@@ -821,7 +848,8 @@ summary.library-menu-entry::-webkit-details-marker {
   gap: var(--space-sm);
 }
 
-.library-filter :is(select, input) {
+.library-filter :is(select, input),
+.library-bulk-bar select {
   width: 100%;
   min-height: 40px;
   padding: 0 var(--space-md);
@@ -859,6 +887,33 @@ summary.library-menu-entry::-webkit-details-marker {
   color: var(--accent);
   font-size: 13px;
   text-align: center;
+}
+
+/* 편집 화면 아래의 상태 변경 막대. 스크롤해도 하단 메뉴 바로 위에 붙어 있다 */
+.library-bulk-bar {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(var(--tab-height) + var(--bottom-inset) + var(--space-md));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding: var(--space-sm);
+  border: 1px solid var(--library-line);
+  border-radius: 12px;
+  background: var(--library-surface);
+}
+
+.library-bulk-submit {
+  grid-column: auto;
+  padding: 0 var(--space-lg);
+}
+
+.library-content .library-bulk-done {
+  padding: var(--space-sm);
+  color: var(--accent);
+  font-size: 14px;
 }
 
 .library-empty {

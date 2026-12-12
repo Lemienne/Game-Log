@@ -17,6 +17,7 @@ const DEFAULT_SORT = "recent";
 const COVER_SIZE = "cover_small";
 const GAMES_PATH = "/library/games";
 const RESET_HREF = GAMES_PATH + "?reset=1";
+const BULK_STATUS_ACTION = GAMES_PATH + "/status?_method=PUT";
 const FILTER_LABEL = "필터";
 
 // 이 중 하나라도 쿼리에 있으면 저장된 조건 대신 쿼리 조건으로 목록을 보여 준다
@@ -155,6 +156,7 @@ function toListItem(userGame) {
   }
 
   return {
+    id: String(userGame._id),
     href: "/games/" + game._id,
     title: game.title,
     coverUrl: getCoverUrl(game, COVER_SIZE),
@@ -196,7 +198,7 @@ function getStatusParam(options) {
 }
 
 // 목록 조건을 모두 담은 주소를 만든다. 정렬은 항상 넣어 쿼리 없는 주소(저장된 조건)와 구분한다
-function buildListHref(options) {
+function buildListHref(options, isEditing) {
   const params = new URLSearchParams();
   const status = getStatusParam(options);
   if (status) {
@@ -209,19 +211,22 @@ function buildListHref(options) {
     params.set("q", options.keyword);
   }
   params.set("sort", options.sort);
+  if (isEditing) {
+    params.set("edit", "1");
+  }
   return GAMES_PATH + "?" + params.toString();
 }
 
 // 탭을 누르면 그 탭의 처음 조건으로 연다
 function getTabHref(isWishlist) {
   const tabOptions = { isWishlist, status: "", platform: "", sort: DEFAULT_SORT, keyword: "" };
-  return buildListHref(tabOptions);
+  return buildListHref(tabOptions, false);
 }
 
 // 지금 걸린 탭·필터·검색어는 그대로 두고 정렬만 바꾼 목록 주소를 만든다
 function buildSortHref(options, sort) {
   const sortOptions = { ...options, sort };
-  return buildListHref(sortOptions);
+  return buildListHref(sortOptions, false);
 }
 
 function buildSortLinks(options) {
@@ -263,6 +268,15 @@ function buildFilterSummary(options) {
 function buildStatusOptions() {
   const statusOptions = [{ value: "", label: "모든 상태" }];
   for (const status of OWNED_STATUSES) {
+    statusOptions.push({ value: status, label: STATUS_LABELS[status] });
+  }
+  return statusOptions;
+}
+
+// 편집 화면에서 한 번에 바꿀 상태 목록 (위시리스트 포함)
+function buildBulkStatusOptions() {
+  const statusOptions = [];
+  for (const status of STATUSES) {
     statusOptions.push({ value: status, label: STATUS_LABELS[status] });
   }
   return statusOptions;
@@ -358,6 +372,8 @@ async function listGames(req, res) {
   }
   const options = readListOptions(chooseListQuery(req));
   saveListQuery(req.session, options);
+  // 편집(여러 게임 한 번에 상태 변경) 화면인지. 세션에 기억하지 않는다
+  const isEditing = req.query.edit === "1";
 
   const userGames = await findLibraryGames(req.user._id, options);
   const items = toListItems(userGames);
@@ -377,7 +393,12 @@ async function listGames(req, res) {
     sortLabel: getSortLabel(options.sort),
     sortLinks: buildSortLinks(options),
     resetHref: RESET_HREF,
-    returnHref: buildListHref(options),
+    returnHref: buildListHref(options, isEditing),
+    isEditing,
+    editHref: buildListHref(options, true),
+    doneHref: buildListHref(options, false),
+    bulkAction: BULK_STATUS_ACTION,
+    bulkStatusOptions: buildBulkStatusOptions(),
     items,
     emptyState: getEmptyState(options),
   });

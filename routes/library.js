@@ -11,6 +11,8 @@ const router = express.Router();
 
 router.get("/", libraryMenuController.index);
 router.get("/games", libraryController.listGames);
+// "/:id/status"보다 먼저 두어 games가 항목 id로 잡히지 않게 한다
+router.put("/games/status", libraryStatusController.updateStatuses);
 router.post("/", libraryController.create);
 router.get("/:id/edit", loadOwnedUserGame, libraryController.edit);
 router.put("/:id", loadOwnedUserGame, libraryController.update);
