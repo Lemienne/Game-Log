@@ -20,6 +20,7 @@ function formatOrderNumber(order) {
 function toQueueCard(userGame) {
   const game = userGame.game;
   return {
+    id: userGame._id.toString(),
     href: "/games/" + game._id,
     title: game.title,
     coverUrl: getCoverUrl(game, CARD_COVER_SIZE),
@@ -31,6 +32,7 @@ function toQueueCard(userGame) {
 function toQueueRow(userGame, order) {
   const game = userGame.game;
   return {
+    id: userGame._id.toString(),
     href: "/games/" + game._id,
     title: game.title,
     coverUrl: getCoverUrl(game, ROW_COVER_SIZE),
@@ -64,6 +66,8 @@ async function index(req, res) {
     cardStatusText: CARD_STATUS_TEXT,
     cards,
     rows,
+    // 두 개 이상일 때만 순서를 바꿀 수 있으므로 손잡이와 스크립트를 그린다
+    canReorder: rows.length > 1,
   });
 }
 

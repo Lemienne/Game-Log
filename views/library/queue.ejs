@@ -10,20 +10,21 @@
       <% if (rows.length === 0) { %>
         <%- include("../partials/emptyState", { message: '아직 "예정"으로 표시한 게임이 없습니다. 라이브러리에서 다음에 플레이할 게임을 골라 보세요.', linkHref: "/library/games", linkLabel: "라이브러리로 가기" }) %>
       <% } else { %>
-        <ul class="home-rail playing-rail queue-rail" tabindex="0" aria-label="예정 게임 커버">
+        <ul class="home-rail playing-rail queue-rail" tabindex="0" aria-label="예정 게임 커버" data-queue-cards>
           <% for (const card of cards) { %>
-            <li>
+            <li data-queue-card="<%= card.id %>">
               <%- include("../partials/playingCard", { game: card, statusText: cardStatusText }) %>
             </li>
           <% } %>
         </ul>
         <section class="queue-order-section" aria-labelledby="queue-order-heading">
           <h2 id="queue-order-heading">나의 플레이 순서</h2>
-          <ol class="queue-order">
+          <p class="queue-order-message" data-queue-message role="status"></p>
+          <ol class="queue-order" data-queue-order data-queue-order-url="/queue/order">
             <% for (const row of rows) { %>
-              <li>
+              <li class="queue-order-item" data-queue-item="<%= row.id %>">
                 <a class="queue-order-row" href="<%= row.href %>">
-                  <strong><%= row.orderText %></strong>
+                  <strong data-queue-number><%= row.orderText %></strong>
                   <%- include("../partials/gameCover", { coverUrl: row.coverUrl }) %>
                   <span class="library-row-text">
                     <span class="library-row-title"><%= row.title %></span>
@@ -32,11 +33,19 @@
                     <% } %>
                   </span>
                 </a>
+                <% if (canReorder) { %>
+                  <button class="queue-order-handle" type="button" aria-label="순서 바꾸기" data-queue-handle>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 8h14M5 12h14M5 16h14"></path></svg>
+                  </button>
+                <% } %>
               </li>
             <% } %>
           </ol>
         </section>
         <a class="library-play-button queue-add-link" href="/library/games">게임 추가하기</a>
+        <% if (canReorder) { %>
+          <script src="/javascripts/queue-reorder.js" defer></script>
+        <% } %>
       <% } %>
     </main>
     <%- include("../partials/foot") %>

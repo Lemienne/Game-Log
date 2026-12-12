@@ -1142,14 +1142,69 @@ summary.library-menu-entry::-webkit-details-marker {
   line-height: 28px;
 }
 
+.queue-order-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--library-line);
+}
+
 .queue-order-row {
   display: grid;
   grid-template-columns: auto 48px minmax(0, 1fr);
   align-items: center;
   gap: var(--space-md);
   padding: 12px 0;
-  border-bottom: 1px solid var(--library-line);
   font-size: 14px;
+}
+
+/* 손잡이를 끌 때 화면이 스크롤되지 않게 터치 동작을 끈다 */
+.queue-order-handle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: calc(var(--space-md) * -1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--library-meta);
+  cursor: grab;
+  touch-action: none;
+}
+
+.queue-order-handle svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.queue-order.is-reordering {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.queue-order-item.is-moving {
+  border-radius: var(--space-sm);
+  background: var(--glass-selected);
+  box-shadow: 0 0 0 var(--space-sm) var(--glass-selected);
+}
+
+.queue-order-item.is-moving .queue-order-handle {
+  color: var(--text);
+  cursor: grabbing;
+}
+
+.queue-order-message {
+  margin: 0 0 var(--space-md);
+  color: var(--error);
+}
+
+.queue-order-message:empty {
+  display: none;
 }
 
 .queue-order-row strong {
