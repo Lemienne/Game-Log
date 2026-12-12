@@ -8,11 +8,7 @@
       <section class="login-preview">
         <h1>당신의 게임,<br>하나의 라이브러리.</h1>
         <p class="login-subtitle">좋아하는 게임과 모든 순간을<br>Game Log에서 이어가세요.</p>
-        <ul class="login-posters">
-          <% for (const number of [1, 2, 3]) { %>
-            <li class="poster-placeholder library-poster">게임 포스터 <%= number %></li>
-          <% } %>
-        </ul>
+        <%- include("../partials/loginPosters", { posters }) %>
         <form action="/login" method="post">
           <%- include("../partials/formErrors") %>
           <div class="login-fields">
