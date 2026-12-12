@@ -1,8 +1,6 @@
 <article class="surface-panel journal-entry">
-  <% if (entry.gameTitle) { %>
-    <a class="journal-entry-game" href="<%= entry.gameHref %>"><%= entry.gameTitle %></a>
-  <% } %>
+  <a class="journal-entry-game" href="<%= entry.gameHref %>"><%= entry.gameTitle %></a>
   <h3><%= entry.title %></h3>
   <p class="journal-entry-body"><%= entry.body %></p>
-  <small class="journal-entry-meta"><%= entry.playedOnText %> · <a href="<%= entry.editHref %>">수정</a></small>
+  <small class="journal-entry-meta"><a href="<%= entry.editHref %>">수정</a></small>
 </article>

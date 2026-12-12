@@ -1,5 +1,6 @@
 const express = require("express");
 const libraryController = require("../controllers/libraryController");
+const libraryMenuController = require("../controllers/libraryMenuController");
 const journalController = require("../controllers/journalController");
 const goalController = require("../controllers/goalController");
 const reviewController = require("../controllers/reviewController");
@@ -7,7 +8,8 @@ const loadOwnedUserGame = require("../middleware/loadOwnedUserGame");
 
 const router = express.Router();
 
-router.get("/", libraryController.index);
+router.get("/", libraryMenuController.index);
+router.get("/games", libraryController.listGames);
 router.post("/", libraryController.create);
 router.get("/:id/edit", loadOwnedUserGame, libraryController.edit);
 router.put("/:id", loadOwnedUserGame, libraryController.update);

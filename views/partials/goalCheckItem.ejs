@@ -1,0 +1,18 @@
+<li class="goal-check<% if (goal.isDone) { %> goal-check-done<% } %>">
+  <form class="goal-check-toggle" method="post" action="/goals/<%= goal.id %>?_method=PATCH" data-goal-toggle data-goal-url="/goals/<%= goal.id %>">
+    <input type="hidden" name="isDone" value="<%= goal.nextIsDone %>">
+    <button class="goal-check-button" type="submit" aria-label="<%= goal.toggleLabel %>"></button>
+  </form>
+  <div class="goal-check-text">
+    <p><%= goal.text %></p>
+    <span class="visually-hidden" data-goal-status><%= goal.statusText %></span>
+    <% if (goal.gameTitle) { %>
+      <a class="goal-check-game" href="<%= goal.gameHref %>"><%= goal.gameTitle %></a>
+    <% } %>
+  </div>
+  <% if (locals.showDelete) { %>
+    <form method="post" action="/goals/<%= goal.id %>?_method=DELETE" data-confirm="이 목표를 삭제할까요?">
+      <button class="goal-check-delete" type="submit">삭제</button>
+    </form>
+  <% } %>
+</li>

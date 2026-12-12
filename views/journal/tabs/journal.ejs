@@ -1,0 +1,32 @@
+<% if (tabData.latestCards.length === 0) { %>
+  <%- include("../../partials/emptyState", { message: "아직 쓴 일지가 없습니다. 라이브러리에서 게임을 골라 첫 일지를 남겨 보세요.", linkHref: "/library", linkLabel: "라이브러리로 가기" }) %>
+<% } else { %>
+  <h2><%= tabData.latestDateText %></h2>
+  <ul class="journal-list">
+    <% for (const entry of tabData.latestCards) { %>
+      <li><%- include("../../partials/journalEntry", { entry }) %></li>
+    <% } %>
+  </ul>
+<% } %>
+
+<h2>진행 중인 목표</h2>
+<p class="goal-message" data-goal-message role="status"></p>
+<% if (tabData.goals.length === 0) { %>
+  <%- include("../../partials/emptyState", { message: "진행 중인 목표가 없습니다. 라이브러리에서 게임을 골라 목표를 추가해 보세요.", linkHref: "/library", linkLabel: "라이브러리로 가기" }) %>
+<% } else { %>
+  <ul class="goal-check-list">
+    <% for (const goal of tabData.goals) { %>
+      <%- include("../../partials/goalCheckItem", { goal }) %>
+    <% } %>
+  </ul>
+  <script src="/javascripts/goal-toggle.js" defer></script>
+<% } %>
+
+<% if (tabData.olderNotes.length > 0) { %>
+  <h2>이전 기록</h2>
+  <ul class="home-rail memo-rail" tabindex="0" aria-label="이전 기록">
+    <% for (const note of tabData.olderNotes) { %>
+      <li><%- include("../../partials/noteTile", { note }) %></li>
+    <% } %>
+  </ul>
+<% } %>

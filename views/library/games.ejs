@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content">
+      <%- include("../partials/flash") %>
+      <h1 class="library-page-title">모든 게임</h1>
+      <nav class="library-segments" aria-label="게임 목록">
+        <% for (const tab of tabs) { %>
+          <a href="<%= tab.href %>" <% if (tab.isCurrent) { %>class="library-segment-current" aria-current="page"<% } %>><%= tab.label %></a>
+        <% } %>
+      </nav>
+      <div class="library-list-header">
+        <span class="library-list-count">게임 <%= items.length %>개</span>
+        <details class="library-dropdown" name="library-toolbar">
+          <summary class="library-dropdown-toggle"><%= filterSummary %> ⌄</summary>
+          <form class="library-filter library-dropdown-panel" method="get" action="/library/games">
+            <% if (options.isWishlist) { %>
+              <input type="hidden" name="status" value="wishlist">
+            <% } else { %>
+              <label>
+                <span class="visually-hidden">상태</span>
+                <select name="status">
+                  <% for (const option of statusOptions) { %>
+                    <option value="<%= option.value %>" <% if (option.value === options.status) { %>selected<% } %>><%= option.label %></option>
+                  <% } %>
+                </select>
+              </label>
+              <label>
+                <span class="visually-hidden">플랫폼</span>
+                <select name="platform">
+                  <% for (const option of platformOptions) { %>
+                    <option value="<%= option.value %>" <% if (option.value === options.platform) { %>selected<% } %>><%= option.label %></option>
+                  <% } %>
+                </select>
+              </label>
+            <% } %>
+            <label class="library-filter-search">
+              <span class="visually-hidden">제목 검색</span>
+              <input type="search" name="q" value="<%= options.keyword %>" placeholder="라이브러리에서 제목 검색">
+            </label>
+            <input type="hidden" name="sort" value="<%= options.sort %>">
+            <button class="library-filter-submit" type="submit">적용</button>
+          </form>
+        </details>
+        <details class="library-dropdown" name="library-toolbar">
+          <summary class="library-dropdown-toggle"><%= sortLabel %> ⌄</summary>
+          <ul class="library-sort-list library-dropdown-panel">
+            <% for (const link of sortLinks) { %>
+              <li><a href="<%= link.href %>" <% if (link.isCurrent) { %>aria-current="true"<% } %>><%= link.label %></a></li>
+            <% } %>
+          </ul>
+        </details>
+      </div>
+      <% if (items.length === 0) { %>
+        <%- include("../partials/emptyState", emptyState) %>
+      <% } else { %>
+        <ul class="library-game-list">
+          <% for (const item of items) { %>
+            <li>
+              <a class="library-game-row" href="<%= item.href %>">
+                <%- include("../partials/gameCover", { coverUrl: item.coverUrl }) %>
+                <span class="library-row-text">
+                  <span class="library-row-title"><%= item.title %></span>
+                  <% if (item.detailText) { %>
+                    <small><%= item.detailText %></small>
+                  <% } %>
+                </span>
+                <span class="library-row-status"><%= item.statusLabel %></span>
+              </a>
+            </li>
+          <% } %>
+        </ul>
+      <% } %>
+    </main>
+    <%- include("../partials/foot") %>
+  </body>
+</html>
