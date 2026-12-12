@@ -11,8 +11,13 @@ function comparePlaying(first, second) {
   return second.updatedAt - first.updatedAt;
 }
 
-// 예정 게임은 먼저 담은 것부터 보여 준다
+// 예정 게임은 리스트업 순서대로 보여 준다. 순서가 없는 항목은 먼저 담은 것부터 앞에 온다
 function compareQueue(first, second) {
+  const firstOrder = first.queueOrder || 0;
+  const secondOrder = second.queueOrder || 0;
+  if (firstOrder !== secondOrder) {
+    return firstOrder - secondOrder;
+  }
   return first.createdAt - second.createdAt;
 }
 
