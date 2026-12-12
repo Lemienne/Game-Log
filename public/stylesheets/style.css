@@ -488,6 +488,73 @@ img.home-cover {
   content: "";
 }
 
+.library-menu-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: currentColor;
+}
+
+summary.library-menu-entry {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.library-menu-entry::-webkit-details-marker {
+  display: none;
+}
+
+/* 펼치면 꺾쇠가 아래를 향한다 */
+.library-platforms[open] > .library-menu-entry::after {
+  transform: rotate(135deg);
+}
+
+.library-platform-list a,
+.library-platform-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 0;
+  padding-left: 40px;
+  border-bottom: 1px solid var(--library-line);
+  font-size: 14px;
+}
+
+.library-platform-empty {
+  color: var(--library-meta);
+}
+
+.library-recent {
+  margin-top: 24px;
+}
+
+.library-recent h2 {
+  margin-bottom: 24px;
+  line-height: 28px;
+}
+
+.library-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+}
+
+.library-recent-card {
+  display: grid;
+  gap: var(--space-sm);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.library-recent-card small {
+  line-height: 18px;
+}
+
+.library-recent-card .library-poster {
+  width: 100%;
+}
+
 .library-section {
   margin-top: 24px;
 }
@@ -528,12 +595,64 @@ img.home-cover {
   color: var(--text);
 }
 
+.library-content .library-page-title {
+  font-size: 22px;
+  line-height: 30px;
+}
+
 .library-list-header {
+  position: relative;
   display: flex;
-  justify-content: space-between;
-  margin: 24px 0 20px;
+  align-items: center;
+  gap: var(--space-lg);
+  margin: 24px 0;
   color: var(--library-meta);
   font-size: 12px;
+}
+
+.library-list-count {
+  flex: 1;
+}
+
+.library-dropdown-toggle {
+  color: var(--accent);
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+}
+
+.library-dropdown-toggle::-webkit-details-marker {
+  display: none;
+}
+
+/* 펼친 필터·정렬 목록은 아래 게임 목록을 밀지 않고 그 위에 겹쳐 보인다 */
+.library-dropdown-panel {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-sm));
+  right: 0;
+  left: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--library-line);
+  border-radius: 12px;
+  background: var(--library-surface);
+}
+
+.library-content .library-sort-list {
+  left: auto;
+  width: 180px;
+  padding: 4px 0;
+}
+
+.library-sort-list a {
+  display: block;
+  padding: 10px var(--space-lg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.library-sort-list a[aria-current] {
+  color: var(--accent);
 }
 
 .library-game-row {
@@ -547,8 +666,20 @@ img.home-cover {
 }
 
 .library-game-row .library-poster {
-  padding: 3px;
+  aspect-ratio: 3 / 4;
   font-size: 10px;
+}
+
+.library-game-row .poster-placeholder {
+  padding: 3px;
+}
+
+.library-row-title {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .library-game-row small {
@@ -578,7 +709,6 @@ img.home-cover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-sm);
-  margin-top: var(--space-lg);
 }
 
 .library-filter :is(select, input) {
@@ -1310,16 +1440,12 @@ img.home-cover {
   }
 
   .library-filter {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2fr) auto;
+    left: auto;
+    width: 420px;
   }
 
-  .library-filter-search,
-  .library-filter-submit {
-    grid-column: auto;
-  }
-
-  .library-filter-submit {
-    padding: 0 24px;
+  .library-recent-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   .library-game-list,

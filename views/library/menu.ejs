@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content library-menu-page">
+      <%- include("../partials/flash") %>
+      <h1 class="visually-hidden">라이브러리</h1>
+      <ul class="library-menu">
+        <li>
+          <a class="library-menu-entry" href="/library/games">
+            <svg class="library-menu-icon" viewBox="0 0 88 88" aria-hidden="true" focusable="false"><use href="/images/navigation.svg#library"></use></svg>
+            모든 게임
+          </a>
+        </li>
+        <li>
+          <a class="library-menu-entry" href="/library/games?status=wishlist">
+            <svg class="library-menu-icon" viewBox="0 0 88 88" aria-hidden="true" focusable="false"><use href="/images/navigation.svg#queue"></use></svg>
+            위시리스트
+          </a>
+        </li>
+        <li>
+          <details class="library-platforms">
+            <summary class="library-menu-entry">
+              <svg class="library-menu-icon" viewBox="0 0 88 88" aria-hidden="true" focusable="false"><use href="/images/navigation.svg#library"></use></svg>
+              플랫폼별
+            </summary>
+            <% if (platformLinks.length === 0) { %>
+              <p class="library-platform-empty">보유 플랫폼이 아직 없습니다.</p>
+            <% } else { %>
+              <ul class="library-platform-list">
+                <% for (const platform of platformLinks) { %>
+                  <li>
+                    <a href="<%= platform.href %>">
+                      <span><%= platform.label %></span>
+                      <small>게임 <%= platform.gameCount %>개</small>
+                    </a>
+                  </li>
+                <% } %>
+              </ul>
+            <% } %>
+          </details>
+        </li>
+      </ul>
+      <section class="library-recent" aria-labelledby="recent-heading">
+        <h2 id="recent-heading">최근 활동</h2>
+        <% if (recentCards.length === 0) { %>
+          <%- include("../partials/emptyState", { message: "아직 라이브러리에 담은 게임이 없습니다.", linkHref: "/search", linkLabel: "게임 검색하기" }) %>
+        <% } else { %>
+          <ul class="library-recent-grid">
+            <% for (const card of recentCards) { %>
+              <li>
+                <a class="library-recent-card" href="<%= card.href %>">
+                  <%- include("../partials/gameCover", { coverUrl: card.coverUrl }) %>
+                  <span class="library-row-title"><%= card.title %></span>
+                  <small><%= card.detailText %></small>
+                </a>
+              </li>
+            <% } %>
+          </ul>
+        <% } %>
+      </section>
+    </main>
+    <%- include("../partials/foot") %>
+  </body>
+</html>

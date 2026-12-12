@@ -6,7 +6,7 @@ const Goal = require("../models/Goal");
 const Review = require("../models/Review");
 const PlaytimeSnapshot = require("../models/PlaytimeSnapshot");
 const { getCoverUrl } = require("../services/gameCatalog");
-const { formatPlaytime } = require("../services/displayFormat");
+const { formatPlaytime, formatPlatformLabels } = require("../services/displayFormat");
 const { STATUSES, STATUS_LABELS, PLATFORMS, PLATFORM_LABELS } = require("../config/constants");
 
 const WISHLIST_STATUS = "wishlist";
@@ -16,6 +16,8 @@ const MANUAL_SOURCE = "manual";
 const QUEUE_STATUS = "backlog";
 const DEFAULT_SORT = "recent";
 const COVER_SIZE = "cover_small";
+const GAMES_PATH = "/library/games";
+const FILTER_LABEL = "필터";
 
 // 보유 게임 탭에서 고를 수 있는 상태 (위시리스트 제외)
 const OWNED_STATUSES = STATUSES.filter(function (status) {
@@ -134,14 +136,6 @@ function removeMissingGames(userGames) {
   return result;
 }
 
-function formatPlatforms(ownerships) {
-  const labels = [];
-  for (const ownership of ownerships) {
-    labels.push(PLATFORM_LABELS[ownership.platform]);
-  }
-  return labels.join(", ");
-}
-
 // 화면에 바로 출력할 값만 담은 항목으로 바꾼다
 function toListItem(userGame) {
   const game = userGame.game;
@@ -149,7 +143,7 @@ function toListItem(userGame) {
 
   // 플랫폼과 플레이 시간을 " · "로 이어 한 줄로 보여 준다. 위시리스트는 플레이 시간이 없다
   const details = [];
-  const platformText = formatPlatforms(userGame.ownerships);
+  const platformText = formatPlatformLabels(userGame.ownerships);
   if (platformText) {
     details.push(platformText);
   }
@@ -176,9 +170,70 @@ function toListItems(userGames) {
 
 function getTabHref(isWishlist) {
   if (isWishlist) {
-    return "/library?status=" + WISHLIST_STATUS;
+    return GAMES_PATH + "?status=" + WISHLIST_STATUS;
   }
-  return "/library";
+  return GAMES_PATH;
+}
+
+// 지금 걸린 탭·필터·검색어는 그대로 두고 정렬만 바꾼 목록 주소를 만든다
+function buildSortHref(options, sort) {
+  const params = new URLSearchParams();
+  if (options.isWishlist) {
+    params.set("status", WISHLIST_STATUS);
+  } else if (options.status) {
+    params.set("status", options.status);
+  }
+  if (options.platform) {
+    params.set("platform", options.platform);
+  }
+  if (options.keyword) {
+    params.set("q", options.keyword);
+  }
+  if (sort !== DEFAULT_SORT) {
+    params.set("sort", sort);
+  }
+
+  const query = params.toString();
+  if (query === "") {
+    return GAMES_PATH;
+  }
+  return GAMES_PATH + "?" + query;
+}
+
+function buildSortLinks(options) {
+  const sortLinks = [];
+  for (const option of SORT_OPTIONS) {
+    sortLinks.push({
+      label: option.label,
+      href: buildSortHref(options, option.value),
+      isCurrent: option.value === options.sort,
+    });
+  }
+  return sortLinks;
+}
+
+function getSortLabel(sort) {
+  for (const option of SORT_OPTIONS) {
+    if (option.value === sort) {
+      return option.label;
+    }
+  }
+  return "";
+}
+
+// 필터를 접어 두어도 무엇이 걸려 있는지 보이도록 "필터 · 플레이 중" 같은 글자를 만든다
+function buildFilterSummary(options) {
+  const parts = [FILTER_LABEL];
+  if (options.status) {
+    parts.push(STATUS_LABELS[options.status]);
+  }
+  if (options.platform) {
+    parts.push(PLATFORM_LABELS[options.platform]);
+  }
+  if (options.keyword) {
+    parts.push("“" + options.keyword + "”");
+  }
+  return parts.join(" · ");
 }
 
 function buildStatusOptions() {
@@ -197,10 +252,13 @@ function buildPlatformOptions() {
   return platformOptions;
 }
 
+function hasListFilter(options) {
+  return Boolean(options.status || options.platform || options.keyword);
+}
+
 // 결과가 없을 때 보여 줄 문구와 링크. 필터를 썼으면 필터를 풀도록 안내한다
 function getEmptyState(options) {
-  const hasFilter = Boolean(options.status || options.platform || options.keyword);
-  if (hasFilter) {
+  if (hasListFilter(options)) {
     return {
       message: FILTER_EMPTY_MESSAGE,
       linkHref: getTabHref(options.isWishlist),
@@ -229,25 +287,26 @@ async function findLibraryGames(userId, options) {
   return result;
 }
 
-async function index(req, res) {
+async function listGames(req, res) {
   const options = readListOptions(req.query);
 
   const userGames = await findLibraryGames(req.user._id, options);
   const items = toListItems(userGames);
 
-  res.render("library/index", {
-    title: "라이브러리",
-    headerLabel: "라이브러리",
-    headerHref: "/library",
+  res.render("library/games", {
+    title: "모든 게임",
+    headerBack: "/library",
     showSearch: true,
     tabs: [
       { label: "보유 게임", href: getTabHref(false), isCurrent: !options.isWishlist },
       { label: "위시리스트", href: getTabHref(true), isCurrent: options.isWishlist },
     ],
     options,
+    filterSummary: buildFilterSummary(options),
     statusOptions: buildStatusOptions(),
     platformOptions: buildPlatformOptions(),
-    sortOptions: SORT_OPTIONS,
+    sortLabel: getSortLabel(options.sort),
+    sortLinks: buildSortLinks(options),
     items,
     emptyState: getEmptyState(options),
   });
@@ -626,11 +685,11 @@ async function destroy(req, res) {
   await deleteUserGameWithRecords(userGame);
 
   req.session.flash = DELETED_MESSAGE;
-  res.redirect("/library");
+  res.redirect(GAMES_PATH);
 }
 
 module.exports = {
-  index,
+  listGames,
   queue,
   create,
   edit,
