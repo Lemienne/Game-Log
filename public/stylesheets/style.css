@@ -859,6 +859,10 @@ summary.library-menu-entry::-webkit-details-marker {
   color: var(--library-meta);
 }
 
+.search-form input {
+  font-size: 14px;
+}
+
 .search-message {
   margin: 24px 0 0;
   color: var(--library-meta);
@@ -1123,7 +1127,7 @@ summary.library-menu-entry::-webkit-details-marker {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-md);
-  margin: 20px 0 0;
+  margin: 24px 0 0;
 }
 
 .stats-counts div {
@@ -1139,7 +1143,9 @@ summary.library-menu-entry::-webkit-details-marker {
 
 .stats-counts dd {
   margin: 0 0 4px;
+  font-size: 22px;
   font-weight: 700;
+  line-height: 30px;
 }
 
 .stats-list {
@@ -1165,13 +1171,14 @@ summary.library-menu-entry::-webkit-details-marker {
 .stats-genre > div:first-child {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+  font-weight: 500;
 }
 
 .stats-meter {
   display: block;
   width: 100%;
-  height: 12px;
+  height: 8px;
   appearance: none;
 }
 
@@ -1262,6 +1269,10 @@ summary.library-menu-entry::-webkit-details-marker {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-md);
+}
+
+.login-posters .library-poster {
+  aspect-ratio: 110 / 140;
 }
 
 .login-fields {

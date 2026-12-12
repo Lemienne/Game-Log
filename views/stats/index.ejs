@@ -5,20 +5,20 @@
     <%- include("../partials/header") %>
     <main class="page-content library-content">
       <%- include("../partials/flash") %>
-      <h1>게임 통계</h1>
+      <h1 class="library-page-title">게임 통계</h1>
       <section class="stats-summary" aria-label="누적 통계">
         <small>누적 플레이 시간</small>
         <strong><%= playtimeText %></strong>
         <dl class="stats-counts">
-          <div><dt>보유 게임</dt><dd><%= summary.owned %>개</dd></div>
-          <div><dt>완료</dt><dd><%= summary.completed %>개</dd></div>
-          <div><dt>100% 완료</dt><dd><%= summary.fullyCompleted %>개</dd></div>
+          <div><dt>보유 게임</dt><dd><%= summary.owned %></dd></div>
+          <div><dt>완료</dt><dd><%= summary.completed %></dd></div>
+          <div><dt>100% 완료</dt><dd><%= summary.fullyCompleted %></dd></div>
         </dl>
       </section>
       <% if (!summary.owned) { %>
         <%- include("../partials/emptyState", { message: "아직 통계에 표시할 게임이 없습니다.", linkHref: "/search", linkLabel: "게임 검색하기" }) %>
       <% } else { %>
-        <%- include("distribution", { heading: "장르 분포", rows: summary.genres }) %>
+        <%- include("distribution", { heading: "나의 장르", rows: summary.genres }) %>
         <%- include("distribution", { heading: "플랫폼별 보유 게임", rows: summary.platforms }) %>
       <% } %>
     </main>
