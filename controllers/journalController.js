@@ -1,8 +1,7 @@
 const createError = require("http-errors");
 const JournalEntry = require("../models/JournalEntry");
 const Game = require("../models/Game");
-const goalController = require("./goalController");
-const { formatDateOnly, formatShortDate } = require("../services/displayFormat");
+const { formatShortDate } = require("../services/displayFormat");
 
 // 서버가 UTC로 돌아도 "오늘"은 한국 시간 날짜로 정한다
 const KOREA_TIME_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -80,16 +79,6 @@ function getEditHref(entry) {
   return "/journal/" + entry._id + "/edit";
 }
 
-// 일지 하나를 화면에 바로 출력할 값으로 바꾼다
-function buildEntryItem(entry) {
-  return {
-    title: entry.title,
-    body: entry.body,
-    playedOnText: formatDateOnly(entry.playedOn),
-    editHref: getEditHref(entry),
-  };
-}
-
 // 일지 하나를 일지 타일(views/partials/noteTile.ejs)에 출력할 값으로 바꾼다
 function buildNoteTile(entry, gameTitle, href) {
   return {
@@ -107,21 +96,6 @@ function buildNoteTiles(entries, gameTitle) {
     tiles.push(buildNoteTile(entry, gameTitle, getEditHref(entry)));
   }
   return tiles;
-}
-
-// 기록 화면용 항목. 게임 이름과 링크를 더하고, 연결된 게임이 지워진 일지는 뺀다
-function buildRecordItems(entries) {
-  const items = [];
-  for (const entry of entries) {
-    if (!entry.game) {
-      continue;
-    }
-    const item = buildEntryItem(entry);
-    item.gameTitle = entry.game.title;
-    item.gameHref = "/games/" + entry.game._id;
-    items.push(item);
-  }
-  return items;
 }
 
 function getValidationMessages(err) {
@@ -203,21 +177,6 @@ function renderEditForm(res, status, entry, game, values, errors) {
   });
 }
 
-async function index(req, res) {
-  const entries = await JournalEntry.find({ user: req.user._id })
-    .sort({ playedOn: -1, createdAt: -1 })
-    .populate("game");
-  const goals = await goalController.buildPendingGoals(req.user._id);
-
-  res.render("journal/index", {
-    title: "기록",
-    headerLabel: "기록",
-    headerHref: "/journal",
-    entries: buildRecordItems(entries),
-    goals,
-  });
-}
-
 async function create(req, res) {
   const userGame = req.userGame;
   const body = req.body || {}; // 본문 없이 온 요청은 req.body가 undefined다
@@ -291,12 +250,12 @@ async function destroy(req, res) {
 }
 
 module.exports = {
-  index,
   create,
   edit,
   update,
   destroy,
   getTodayText,
+  getEditHref,
   buildNoteTile,
   buildNoteTiles,
 };

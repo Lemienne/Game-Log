@@ -3,6 +3,8 @@ const test = require("node:test");
 const {
   formatPlaytime,
   formatDateOnly,
+  formatMonthDay,
+  formatShortDate,
   formatKoreanDate,
   formatKoreanDateTime,
 } = require("../services/displayFormat");
@@ -18,6 +20,12 @@ test("플레이 시간은 0분이거나 값이 없으면 안내 문구를 보여
 test("날짜만 저장한 값은 UTC 기준 날짜로 보여 준다", () => {
   assert.equal(formatDateOnly(new Date("2026-12-05T00:00:00Z")), "2026년 12월 5일");
   assert.equal(formatDateOnly(new Date("2026-01-01T00:00:00Z")), "2026년 1월 1일");
+});
+
+test("기록 화면의 날짜 제목과 타일 날짜도 UTC 기준으로 꺼낸다", () => {
+  assert.equal(formatMonthDay(new Date("2026-12-11T00:00:00Z")), "12월 11일");
+  assert.equal(formatShortDate(new Date("2026-12-11T00:00:00Z")), "12.11");
+  assert.equal(formatShortDate(new Date("2026-03-05T00:00:00Z")), "3.05");
 });
 
 test("시각은 한국 시간 기준 날짜로 보여 준다", () => {

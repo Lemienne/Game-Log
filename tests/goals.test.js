@@ -145,8 +145,8 @@ test("기록에는 내 진행 중인 목표와 게임 링크가 표시된다", a
     },
     async lean() {
       return [
-        { text: "보스 도전", game: { _id: game, title: "테스트 게임" } },
-        { text: "삭제된 게임", game: null },
+        { _id: goalId, text: "보스 도전", isDone: false, game: { _id: game, title: "테스트 게임" } },
+        { _id: otherUserGame, text: "삭제된 게임", isDone: false, game: null },
       ];
     },
   };
@@ -156,16 +156,50 @@ test("기록에는 내 진행 중인 목표와 게임 링크가 표시된다", a
   });
 
   const goals = await goalController.buildPendingGoals(user);
-  assert.deepEqual(goals, [{ text: "보스 도전", gameTitle: "테스트 게임", gameHref: detailHref }]);
+  assert.deepEqual(goals, [{
+    id: goalId,
+    text: "보스 도전",
+    isDone: false,
+    nextIsDone: "true",
+    toggleLabel: "완료 표시",
+    statusText: "진행 중",
+    gameTitle: "테스트 게임",
+    gameHref: detailHref,
+  }]);
   const html = await ejs.renderFile(path.join(__dirname, "../views/journal/index.ejs"), {
-    title: "기록", showNavigation: false, flash: null, showSearch: false,
-    headerBack: null, headerLabel: "기록", headerHref: "/journal", showHeaderMore: false,
-    entries: [], goals,
+    title: "기록", showNavigation: false, flash: null, showSearch: true,
+    headerBack: null, headerLabel: "기록", headerHref: "/journal", headerMoreHref: null,
+    tab: "journal", tabLinks: [],
+    tabData: { latestDateText: null, latestCards: [], olderNotes: [], goals },
   });
   assert.match(html, /진행 중인 목표/);
   assert.match(html, /테스트 게임/);
   assert.match(html, /보스 도전/);
+  assert.match(html, /data-goal-message/);
   assert.doesNotMatch(html, /삭제된 게임/);
+});
+
+test("목표 노트 탭은 내 목표를 진행 중과 완료로 나눈다", async (t) => {
+  const query = {
+    sort() { return this; },
+    populate() { return this; },
+    async lean() {
+      return [
+        { _id: goalId, text: "진행 목표", isDone: false, game: { _id: game, title: "테스트 게임" } },
+        { _id: userGame, text: "끝낸 목표", isDone: true, game: { _id: game, title: "테스트 게임" } },
+        { _id: otherUserGame, text: "삭제된 게임", isDone: true, game: null },
+      ];
+    },
+  };
+  t.mock.method(Goal, "find", (filter) => {
+    assert.deepEqual(filter, { user });
+    return query;
+  });
+
+  const notes = await goalController.buildGoalNotes(user);
+  assert.deepEqual(notes.pendingGoals.map((goal) => goal.text), ["진행 목표"]);
+  assert.deepEqual(notes.doneGoals.map((goal) => goal.text), ["끝낸 목표"]);
+  assert.equal(notes.doneGoals[0].toggleLabel, "완료 취소");
 });
 
 test("게임 목표 탭은 추가·완료·삭제 UI를 그리고 목표 문구를 이스케이프한다", async () => {

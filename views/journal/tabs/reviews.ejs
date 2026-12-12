@@ -1,0 +1,9 @@
+<% if (tabData.reviews.length === 0) { %>
+  <%- include("../../partials/emptyState", { message: "아직 쓴 리뷰가 없습니다. 게임 상세의 리뷰 탭에서 평점과 리뷰를 남겨 보세요.", linkHref: "/library", linkLabel: "라이브러리로 가기" }) %>
+<% } else { %>
+  <ul class="game-row-list">
+    <% for (const row of tabData.reviews) { %>
+      <li><%- include("../../partials/gameRow", { row }) %></li>
+    <% } %>
+  </ul>
+<% } %>

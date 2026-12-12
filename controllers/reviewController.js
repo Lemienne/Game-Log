@@ -2,6 +2,7 @@ const createError = require("http-errors");
 const Game = require("../models/Game");
 const Review = require("../models/Review");
 const { formatKoreanDate } = require("../services/displayFormat");
+const { getCoverUrl } = require("../services/gameCatalog");
 
 const RATING_MIN = 0.5;
 const RATING_MAX = 5;
@@ -16,6 +17,10 @@ const UNRATED_TEXT = "미평가";
 const NOT_RATED_YET_TEXT = "아직 평가하지 않음";
 const MY_RATING_PREFIX = "내 평점 ";
 const STAR_CLASS_PREFIX = "rating-stars--";
+const PUBLIC_TEXT = "공개";
+const PRIVATE_TEXT = "비공개";
+const BODY_PREVIEW_LENGTH = 60;
+const COVER_SIZE = "cover_big";
 
 // 문자열이 아닌 값(배열, 객체 등)은 빈 문자열로 바꿔 쿼리 연산자 주입을 막는다
 function readText(value) {
@@ -83,6 +88,14 @@ function getStarClass(rating) {
   return STAR_CLASS_PREFIX + level;
 }
 
+// 평점을 별 클래스와 "4.5 / 5" 글자로 바꾼다 (views/partials/ratingStars.ejs)
+function buildRatingDisplay(rating) {
+  return {
+    starClass: getStarClass(rating),
+    ratingText: formatRating(rating),
+  };
+}
+
 // 게임 상세 위쪽의 "내 평점". 리뷰가 없거나 미평가면 안내 문구만 보여 준다
 async function buildMyRating(userGame) {
   const review = await Review.findOne({ user: userGame.user, userGame: userGame._id });
@@ -126,6 +139,51 @@ async function buildReviewTab(userGame) {
     deleteAction: "/library/" + userGame._id + "/review?_method=DELETE",
     reviewForm: buildReviewForm(userGame, getSavedFormValues(review), []),
   };
+}
+
+// 리뷰 본문이 길면 앞부분만 잘라 "…"을 붙인다
+function buildBodyPreview(body) {
+  if (!body) {
+    return "";
+  }
+  if (body.length > BODY_PREVIEW_LENGTH) {
+    return body.slice(0, BODY_PREVIEW_LENGTH) + "…";
+  }
+  return body;
+}
+
+// 리뷰 하나를 기록 화면의 게임 행에 바로 출력할 값으로 바꾼다 (views/partials/gameRow.ejs)
+function toMyReviewRow(review) {
+  const rating = buildRatingDisplay(review.rating);
+  let publicText = PRIVATE_TEXT;
+  if (review.isPublic) {
+    publicText = PUBLIC_TEXT;
+  }
+
+  return {
+    title: review.game.title,
+    href: "/games/" + review.game._id + "?tab=review#records",
+    coverUrl: getCoverUrl(review.game, COVER_SIZE),
+    starClass: rating.starClass,
+    metaText: rating.ratingText + " · " + publicText,
+    detailText: buildBodyPreview(review.body),
+  };
+}
+
+// 기록 화면의 리뷰 탭. 내 리뷰를 최근 수정순으로 보여 주고, 게임이 지워진 리뷰는 뺀다
+async function buildMyReviewRows(userId) {
+  const reviews = await Review.find({ user: userId })
+    .sort({ updatedAt: -1, _id: -1 })
+    .populate("game")
+    .lean();
+
+  const rows = [];
+  for (const review of reviews) {
+    if (review.game) {
+      rows.push(toMyReviewRow(review));
+    }
+  }
+  return rows;
 }
 
 // 작성자 계정이 지워진 리뷰는 닉네임을 보여 줄 수 없으므로 뺀다
@@ -252,6 +310,7 @@ async function destroy(req, res) {
 module.exports = {
   buildReviewTab,
   buildMyRating,
+  buildMyReviewRows,
   buildPublicReviewSection,
   upsert,
   destroy,

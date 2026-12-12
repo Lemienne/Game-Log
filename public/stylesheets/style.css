@@ -435,6 +435,60 @@ img.home-cover {
   font-size: 10px;
 }
 
+.game-row-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  min-height: 88px;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.game-row-cover {
+  width: 48px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.poster-placeholder.game-row-cover {
+  padding: 4px;
+  font-size: 10px;
+}
+
+.game-row-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.game-row-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-row-meta,
+.game-row-detail {
+  color: var(--meta);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.game-row-detail {
+  overflow-wrap: anywhere;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -973,8 +1027,10 @@ img.home-cover {
 }
 
 .journal-entry {
-  gap: var(--space-sm);
-  padding: 16px;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: 16px;
+  background: var(--glass-card);
 }
 
 .journal-entry :is(h3, p) {
@@ -982,30 +1038,33 @@ img.home-cover {
 }
 
 .journal-entry h3 {
-  font-size: 16px;
+  font-size: 20px;
+  line-height: 28px;
 }
 
 .library-content .journal-entry-game {
   justify-self: start;
   color: var(--accent);
   font-size: 12px;
+  line-height: 18px;
 }
 
 .journal-entry-body {
-  color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
+  line-height: 24px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .journal-entry-meta {
   color: var(--library-meta);
+  line-height: 18px;
 }
 
 .library-content .journal-entry-meta a {
   margin: 0 calc(-1 * var(--space-sm));
   padding: var(--space-md) var(--space-sm);
-  color: var(--accent);
+  color: inherit;
 }
 
 .library-content .journal-list {
@@ -1016,6 +1075,30 @@ img.home-cover {
 .journal-list-heading {
   margin: 32px 0 var(--space-md);
   font-size: 16px;
+}
+
+.record-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+}
+
+.record-content h1 {
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.record-content h2 {
+  line-height: 28px;
+}
+
+.record-content :is(.library-segments, .home-rail, .flash-message) {
+  margin: 0;
+}
+
+.record-content .library-empty {
+  padding: 0;
 }
 
 .goal-message:empty {

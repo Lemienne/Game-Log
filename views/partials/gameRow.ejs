@@ -1,0 +1,19 @@
+<a class="game-row home-game-link" href="<%= row.href %>">
+  <% if (row.coverUrl) { %>
+    <img class="game-row-cover" src="<%= row.coverUrl %>" alt="" loading="lazy" data-cover-fallback>
+  <% } else { %>
+    <span class="game-row-cover poster-placeholder" aria-hidden="true">커버 없음</span>
+  <% } %>
+  <span class="game-row-text">
+    <strong class="game-row-title"><%= row.title %></strong>
+    <span class="game-row-meta">
+      <% if (row.starClass) { %>
+        <%- include("ratingStars", { starClass: row.starClass }) %>
+      <% } %>
+      <%= row.metaText %>
+    </span>
+    <% if (row.detailText) { %>
+      <span class="game-row-detail"><%= row.detailText %></span>
+    <% } %>
+  </span>
+</a>

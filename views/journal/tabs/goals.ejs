@@ -1,0 +1,27 @@
+<p class="goal-message" data-goal-message role="status"></p>
+<% if (tabData.pendingGoals.length === 0 && tabData.doneGoals.length === 0) { %>
+  <%- include("../../partials/emptyState", { message: "아직 목표가 없습니다. 라이브러리에서 게임을 골라 목표를 추가해 보세요.", linkHref: "/library", linkLabel: "라이브러리로 가기" }) %>
+<% } else { %>
+  <h2>진행 중</h2>
+  <% if (tabData.pendingGoals.length === 0) { %>
+    <%- include("../../partials/emptyState", { message: "진행 중인 목표가 없습니다." }) %>
+  <% } else { %>
+    <ul class="goal-check-list">
+      <% for (const goal of tabData.pendingGoals) { %>
+        <%- include("../../partials/goalCheckItem", { goal }) %>
+      <% } %>
+    </ul>
+  <% } %>
+
+  <h2>완료</h2>
+  <% if (tabData.doneGoals.length === 0) { %>
+    <%- include("../../partials/emptyState", { message: "아직 완료한 목표가 없습니다." }) %>
+  <% } else { %>
+    <ul class="goal-check-list">
+      <% for (const goal of tabData.doneGoals) { %>
+        <%- include("../../partials/goalCheckItem", { goal }) %>
+      <% } %>
+    </ul>
+  <% } %>
+  <script src="/javascripts/goal-toggle.js" defer></script>
+<% } %>
