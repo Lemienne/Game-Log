@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <%- include("../partials/head") %>
+  <body class="<%= showNavigation ? 'has-navigation' : '' %>">
+    <%- include("../partials/header") %>
+    <main class="page-content library-content">
+      <%- include("../partials/flash") %>
+      <h1 class="library-page-title">어떤 게임을 기록할까요?</h1>
+      <p class="library-subtitle">게임을 고르면 바로 일지를 쓸 수 있습니다.</p>
+      <% if (playing.length === 0 && queue.length === 0) { %>
+        <%- include("../partials/emptyState", { message: '"플레이 중"이나 "예정"으로 표시한 게임이 없습니다. 라이브러리에서 게임을 골라 일지를 남겨 보세요.', linkHref: "/library/games", linkLabel: "라이브러리로 가기" }) %>
+      <% } %>
+      <% if (playing.length > 0) { %>
+        <section class="library-section" aria-labelledby="pick-playing-heading">
+          <h2 id="pick-playing-heading">플레이 중</h2>
+          <ul class="game-row-list library-game-list">
+            <% for (const row of playing) { %>
+              <li><%- include("../partials/gameRow", { row }) %></li>
+            <% } %>
+          </ul>
+        </section>
+      <% } %>
+      <% if (queue.length > 0) { %>
+        <section class="library-section" aria-labelledby="pick-queue-heading">
+          <h2 id="pick-queue-heading">예정</h2>
+          <ul class="game-row-list library-game-list">
+            <% for (const row of queue) { %>
+              <li><%- include("../partials/gameRow", { row }) %></li>
+            <% } %>
+          </ul>
+        </section>
+      <% } %>
+    </main>
+    <%- include("../partials/foot") %>
+  </body>
+</html>

@@ -170,7 +170,7 @@ test("기록에는 내 진행 중인 목표와 게임 링크가 표시된다", a
     title: "기록", showNavigation: false, flash: null, showSearch: true,
     headerBack: null, headerLabel: "기록", headerHref: "/journal", headerMoreHref: null,
     tab: "journal", tabLinks: [],
-    tabData: { latestDateText: null, latestCards: [], olderNotes: [], goals },
+    tabData: { quickGames: [], latestDateText: null, latestCards: [], olderNotes: [], goals },
   });
   assert.match(html, /진행 중인 목표/);
   assert.match(html, /테스트 게임/);
