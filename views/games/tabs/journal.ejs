@@ -1,15 +1,15 @@
+<% if (tabData.notes.length === 0) { %>
+  <%- include("../../partials/emptyState", { message: "아직 쓴 일지가 없습니다. 아래 폼에서 첫 일지를 남겨 보세요." }) %>
+<% } else { %>
+  <ul class="home-rail memo-rail" tabindex="0" aria-label="이 게임의 일지">
+    <% for (const note of tabData.notes) { %>
+      <li><%- include("../../partials/noteTile", { note }) %></li>
+    <% } %>
+  </ul>
+<% } %>
+
+<h3 class="journal-list-heading">일지 쓰기</h3>
 <form class="library-edit-form journal-form" method="post" action="<%= tabData.formAction %>">
   <%- include("../../partials/journalFields", { values: tabData.values }) %>
   <button class="library-play-button login-submit" type="submit">일지 저장</button>
 </form>
-
-<h3 class="journal-list-heading">이 게임의 일지</h3>
-<% if (tabData.entries.length === 0) { %>
-  <%- include("../../partials/emptyState", { message: "아직 쓴 일지가 없습니다. 위 폼에서 첫 일지를 남겨 보세요." }) %>
-<% } else { %>
-  <ul class="journal-list">
-    <% for (const entry of tabData.entries) { %>
-      <li><%- include("../../partials/journalEntry", { entry }) %></li>
-    <% } %>
-  </ul>
-<% } %>

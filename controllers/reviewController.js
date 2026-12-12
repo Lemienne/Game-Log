@@ -13,6 +13,9 @@ const DUPLICATE_REVIEW_MESSAGE = "이미 저장된 리뷰가 있습니다. 다�
 const SAVED_MESSAGE = "리뷰를 저장했습니다.";
 const DELETED_MESSAGE = "리뷰를 삭제했습니다.";
 const UNRATED_TEXT = "미평가";
+const NOT_RATED_YET_TEXT = "아직 평가하지 않음";
+const MY_RATING_PREFIX = "내 평점 ";
+const STAR_CLASS_PREFIX = "rating-stars--";
 
 // 문자열이 아닌 값(배열, 객체 등)은 빈 문자열로 바꿔 쿼리 연산자 주입을 막는다
 function readText(value) {
@@ -71,6 +74,27 @@ function formatRating(rating) {
   return rating + " / " + RATING_MAX;
 }
 
+// 별 표시 칸의 클래스. 0.5점마다 한 단계씩 0~10단계로 채운다
+function getStarClass(rating) {
+  let level = 0;
+  if (rating != null) {
+    level = Math.round(rating / RATING_STEP);
+  }
+  return STAR_CLASS_PREFIX + level;
+}
+
+// 게임 상세 위쪽의 "내 평점". 리뷰가 없거나 미평가면 안내 문구만 보여 준다
+async function buildMyRating(userGame) {
+  const review = await Review.findOne({ user: userGame.user, userGame: userGame._id });
+  if (!review || review.rating == null) {
+    return { starClass: getStarClass(null), ratingText: NOT_RATED_YET_TEXT };
+  }
+  return {
+    starClass: getStarClass(review.rating),
+    ratingText: MY_RATING_PREFIX + formatRating(review.rating),
+  };
+}
+
 function getReviewTabHref(userGame) {
   return "/games/" + userGame.game + "?tab=review#records";
 }
@@ -97,14 +121,8 @@ function buildReviewForm(userGame, values, errors) {
 async function buildReviewTab(userGame) {
   const review = await Review.findOne({ user: userGame.user, userGame: userGame._id });
 
-  let myRatingText = null;
-  if (review) {
-    myRatingText = formatRating(review.rating);
-  }
-
   return {
     hasReview: Boolean(review),
-    myRatingText,
     deleteAction: "/library/" + userGame._id + "/review?_method=DELETE",
     reviewForm: buildReviewForm(userGame, getSavedFormValues(review), []),
   };
@@ -233,6 +251,7 @@ async function destroy(req, res) {
 
 module.exports = {
   buildReviewTab,
+  buildMyRating,
   buildPublicReviewSection,
   upsert,
   destroy,

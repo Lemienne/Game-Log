@@ -6,6 +6,10 @@ const GOAL_NOT_FOUND_MESSAGE = "목표를 찾을 수 없습니다.";
 const DONE_STATE_INVALID_MESSAGE = "완료 상태를 올바르게 지정해 주세요.";
 const CREATED_MESSAGE = "목표를 추가했습니다.";
 const DELETED_MESSAGE = "목표를 삭제했습니다.";
+const TOGGLE_DONE_LABEL = "완료 표시";
+const TOGGLE_UNDONE_LABEL = "완료 취소";
+const PENDING_TEXT = "진행 중";
+const DONE_TEXT = "완료";
 
 function getGameGoalsHref(gameId) {
   return "/games/" + gameId + "?tab=goals#records";
@@ -23,12 +27,38 @@ async function findOwnedGoal(goalId, userId) {
   return goal;
 }
 
+// 목표 하나를 체크 목록 한 줄(views/partials/goalCheckItem.ejs)에 출력할 값으로 바꾼다
+function toGoalItem(goal) {
+  let toggleLabel = TOGGLE_DONE_LABEL;
+  let statusText = PENDING_TEXT;
+  if (goal.isDone) {
+    toggleLabel = TOGGLE_UNDONE_LABEL;
+    statusText = DONE_TEXT;
+  }
+  return {
+    id: goal._id.toString(),
+    text: goal.text,
+    isDone: goal.isDone,
+    nextIsDone: String(!goal.isDone),
+    toggleLabel,
+    statusText,
+  };
+}
+
+function toGoalItems(goals) {
+  const items = [];
+  for (const goal of goals) {
+    items.push(toGoalItem(goal));
+  }
+  return items;
+}
+
 // 게임 상세의 목표 탭에 보여 줄 값을 만든다. 진행 중인 목표가 먼저 온다
 async function buildGoalTab(userGame) {
   const goals = await Goal.find({ user: userGame.user, userGame: userGame._id })
     .sort({ isDone: 1, createdAt: -1, _id: -1 })
     .lean();
-  return { formAction: "/library/" + userGame._id + "/goals", goals };
+  return { formAction: "/library/" + userGame._id + "/goals", goals: toGoalItems(goals) };
 }
 
 // 기록 화면에 보여 줄 진행 중인 목표 목록. 게임이 지워진 목표는 뺀다

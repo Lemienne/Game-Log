@@ -1,6 +1,4 @@
-<% if (tabData.hasReview) { %>
-  <p class="library-rating">내 평점 <%= tabData.myRatingText %></p>
-<% } else { %>
+<% if (!tabData.hasReview) { %>
   <p class="library-subtitle">아직 작성한 리뷰가 없습니다.</p>
 <% } %>
 <%- include("../../partials/reviewForm", { reviewForm: tabData.reviewForm }) %>

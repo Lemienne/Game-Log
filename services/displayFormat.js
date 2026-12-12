@@ -25,6 +25,20 @@ function formatDateOnly(date) {
   return year + "년 " + month + "월 " + day + "일";
 }
 
+// 날짜만 저장한 값(UTC 자정)을 연도 없이 "12월 5일" 형태로 바꾼다
+function formatMonthDay(date) {
+  const month = date.getUTCMonth() + 1;
+  const day = date.getUTCDate();
+  return month + "월 " + day + "일";
+}
+
+// 날짜만 저장한 값(UTC 자정)을 타일용 "12.05" 형태로 바꾼다
+function formatShortDate(date) {
+  const month = date.getUTCMonth() + 1;
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return month + "." + day;
+}
+
 // 시각을 한국 시간 기준 날짜 "2026년 12월 5일"로 바꾼다. 서버 시간대와 상관없이 같다
 function formatKoreanDate(date) {
   const koreaTime = new Date(date.getTime() + KOREA_TIME_OFFSET_MS);
@@ -39,4 +53,11 @@ function formatKoreanDateTime(date) {
   return formatDateOnly(koreaTime) + " " + hours + ":" + minutes;
 }
 
-module.exports = { formatPlaytime, formatDateOnly, formatKoreanDate, formatKoreanDateTime };
+module.exports = {
+  formatPlaytime,
+  formatDateOnly,
+  formatMonthDay,
+  formatShortDate,
+  formatKoreanDate,
+  formatKoreanDateTime,
+};

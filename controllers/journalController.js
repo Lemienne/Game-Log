@@ -2,7 +2,7 @@ const createError = require("http-errors");
 const JournalEntry = require("../models/JournalEntry");
 const Game = require("../models/Game");
 const goalController = require("./goalController");
-const { formatDateOnly } = require("../services/displayFormat");
+const { formatDateOnly, formatShortDate } = require("../services/displayFormat");
 
 // 서버가 UTC로 돌아도 "오늘"은 한국 시간 날짜로 정한다
 const KOREA_TIME_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -14,6 +14,7 @@ const PLAYED_ON_INVALID_MESSAGE = "플레이 날짜를 올바른 날짜로 입�
 const CREATED_MESSAGE = "일지를 저장했습니다.";
 const UPDATED_MESSAGE = "일지를 수정했습니다.";
 const DELETED_MESSAGE = "일지를 삭제했습니다.";
+const NOTE_KIND_TEXT = "플레이 일지";
 
 // 문자열이 아닌 값(객체 등)은 빈 문자열로 바꿔 쿼리 연산자 주입을 막는다
 function readText(value) {
@@ -89,12 +90,23 @@ function buildEntryItem(entry) {
   };
 }
 
-function buildEntryItems(entries) {
-  const items = [];
+// 일지 하나를 일지 타일(views/partials/noteTile.ejs)에 출력할 값으로 바꾼다
+function buildNoteTile(entry, gameTitle, href) {
+  return {
+    gameTitle,
+    title: entry.title,
+    metaText: formatShortDate(entry.playedOn) + " · " + NOTE_KIND_TEXT,
+    href,
+  };
+}
+
+// 한 게임의 일지를 타일로 바꾼다. 타일을 누르면 그 일지의 수정 화면으로 간다
+function buildNoteTiles(entries, gameTitle) {
+  const tiles = [];
   for (const entry of entries) {
-    items.push(buildEntryItem(entry));
+    tiles.push(buildNoteTile(entry, gameTitle, getEditHref(entry)));
   }
-  return items;
+  return tiles;
 }
 
 // 기록 화면용 항목. 게임 이름과 링크를 더하고, 연결된 게임이 지워진 일지는 뺀다
@@ -285,5 +297,6 @@ module.exports = {
   update,
   destroy,
   getTodayText,
-  buildEntryItems,
+  buildNoteTile,
+  buildNoteTiles,
 };

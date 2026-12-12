@@ -172,12 +172,14 @@ test("게임 목표 탭은 추가·완료·삭제 UI를 그리고 목표 문구�
   const html = await ejs.renderFile(path.join(__dirname, "../views/games/tabs/goals.ejs"), {
     tabData: {
       formAction: "/library/" + userGame + "/goals",
-      goals: [{ _id: goalId, text: "<기록>", isDone: false }],
+      goals: [{
+        id: goalId, text: "<기록>", isDone: false, nextIsDone: "true", toggleLabel: "완료 표시", statusText: "진행 중",
+      }],
     },
   });
   assert.match(html, /목표 추가/);
-  assert.match(html, /완료 표시/);
-  assert.match(html, /목표 삭제/);
+  assert.match(html, /aria-label="완료 표시"/);
+  assert.ok(html.includes("/goals/" + goalId + "?_method=DELETE"));
   assert.match(html, /\/javascripts\/goal-toggle.js/);
   assert.match(html, /&lt;기록&gt;/);
 });
