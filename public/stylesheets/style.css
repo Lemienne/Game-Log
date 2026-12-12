@@ -294,10 +294,15 @@ body {
   display: grid;
   width: min(218px, 70vw);
   aspect-ratio: 218 / 308;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
   border-radius: 20px;
   background: var(--poster-surface);
+}
+
+/* 커버 위에 아래쪽 설명 띠를 겹친다 */
+.playing-card > * {
+  grid-area: 1 / 1;
 }
 
 .poster-placeholder {
@@ -311,13 +316,14 @@ body {
 
 .playing-details {
   display: grid;
+  align-self: end;
+  align-content: start;
+  min-height: 84px;
   gap: 4px;
   padding: var(--space-sm) var(--space-md);
-  background: rgb(0 0 0 / 46%);
-}
-
-.home-content .playing-card {
-  grid-template-rows: minmax(0, 1fr);
+  background: rgb(0 0 0 / 58%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 .home-game-link {
@@ -328,19 +334,6 @@ body {
 
 .home-game-link:focus-visible {
   outline-offset: -3px;
-}
-
-.home-content .playing-card > * {
-  grid-area: 1 / 1;
-}
-
-.home-content .playing-details {
-  align-self: end;
-  min-height: 84px;
-  align-content: start;
-  background: rgb(0 0 0 / 58%);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 
 .playing-details h2 {
@@ -1126,26 +1119,6 @@ summary.library-menu-entry::-webkit-details-marker {
 
 .queue-content .queue-rail {
   margin-top: 24px;
-}
-
-.queue-rail .playing-card {
-  grid-template-rows: minmax(0, 1fr);
-}
-
-/* 커버 위에 아래쪽 설명 띠를 겹친다 */
-.queue-rail .playing-card > * {
-  grid-area: 1 / 1;
-}
-
-.queue-rail .playing-details {
-  align-self: end;
-  align-content: start;
-  min-height: 84px;
-  gap: 4px;
-  padding: var(--space-sm) var(--space-md);
-  background: rgb(0 0 0 / 58%);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 
 .queue-rail .playing-details :is(h2, p) {
