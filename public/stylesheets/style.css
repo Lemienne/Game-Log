@@ -1214,6 +1214,10 @@ summary.library-menu-entry::-webkit-details-marker {
   gap: var(--space-lg);
 }
 
+.account-steam :is(p, form) {
+  margin: 0;
+}
+
 .account-steam-status {
   color: var(--library-meta);
 }
@@ -1232,6 +1236,7 @@ summary.library-menu-entry::-webkit-details-marker {
 
 .library-content .account-menu {
   margin-top: 24px;
+  border-top: 1px solid var(--library-line);
 }
 
 .account-logout {
