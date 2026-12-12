@@ -1430,6 +1430,28 @@ summary.library-menu-entry::-webkit-details-marker {
   padding: 0;
 }
 
+/* 홈과 기록의 떠 있는 일지 쓰기 버튼 크기. 마지막 내용이 버튼에 가리지 않게 아래 여백을 늘린다 */
+.home-content,
+.record-content {
+  --journal-fab-size: 56px;
+}
+
+.has-navigation :is(.home-content, .record-content) {
+  padding-bottom: calc(var(--tab-height) + var(--bottom-inset) + var(--space-md) + var(--journal-fab-size) + var(--space-lg));
+}
+
+/* 하단 메뉴 바로 위 오른쪽에 떠 있는다 */
+.journal-fab {
+  position: fixed;
+  z-index: 1;
+  right: var(--space-xl);
+  bottom: calc(var(--bottom-inset) + var(--tab-height) + var(--space-md));
+  width: var(--journal-fab-size);
+  height: var(--journal-fab-size);
+  background: var(--brand);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%), inset 0 -9px 18px rgb(255 255 255 / 8%);
+}
+
 .goal-message:empty {
   display: none;
 }
@@ -1926,6 +1948,11 @@ summary.library-menu-entry::-webkit-details-marker {
   .library-delete-form,
   .library-content .journal-list {
     max-width: 560px;
+  }
+
+  /* 본문 폭의 오른쪽 끝에 맞춘다 */
+  .journal-fab {
+    right: calc((100% - var(--content-max)) / 2 + var(--space-xl));
   }
 
   .library-content .search-results {
