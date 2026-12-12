@@ -13,7 +13,7 @@
       </nav>
       <div class="library-list-header">
         <span class="library-list-count">게임 <%= items.length %>개</span>
-        <details class="library-dropdown">
+        <details class="library-dropdown" name="library-toolbar">
           <summary class="library-dropdown-toggle"><%= filterSummary %> ⌄</summary>
           <form class="library-filter library-dropdown-panel" method="get" action="/library/games">
             <% if (options.isWishlist) { %>
@@ -44,7 +44,7 @@
             <button class="library-filter-submit" type="submit">적용</button>
           </form>
         </details>
-        <details class="library-dropdown">
+        <details class="library-dropdown" name="library-toolbar">
           <summary class="library-dropdown-toggle"><%= sortLabel %> ⌄</summary>
           <ul class="library-sort-list library-dropdown-panel">
             <% for (const link of sortLinks) { %>

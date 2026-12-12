@@ -12,6 +12,7 @@ async function index(req, res) {
   res.render("stats/index", {
     title: "게임 통계",
     headerBack: "/",
+    showSearch: true,
     summary,
     playtimeText: formatPlaytime(summary.playtimeMinutes),
   });
