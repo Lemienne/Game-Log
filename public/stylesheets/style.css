@@ -40,12 +40,6 @@ body {
   justify-content: space-between;
 }
 
-.search-link {
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-}
-
 .has-navigation .page-content {
   padding-bottom: calc(var(--tab-height) + var(--bottom-inset) + var(--space-lg));
 }
@@ -127,7 +121,10 @@ body {
 }
 
 .search-link {
+  display: grid;
+  place-items: center;
   background: rgb(255 255 255 / 17%);
+  color: var(--muted);
 }
 
 .tab-bar::before,
@@ -374,6 +371,7 @@ body {
   border-radius: 16px;
   background: var(--home-surface);
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .memo-card h3 {
@@ -402,10 +400,6 @@ img.home-cover {
 .queue-item img.home-cover {
   aspect-ratio: 48 / 66;
   border-radius: 10px;
-}
-
-.memo-card {
-  overflow-wrap: anywhere;
 }
 
 .queue-item .poster-placeholder {
