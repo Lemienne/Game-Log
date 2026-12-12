@@ -1,6 +1,7 @@
 <section class="home-section" aria-labelledby="playing-heading">
   <p class="home-eyebrow">지금 몰두 중</p>
   <h1 id="playing-heading">지금 플레이 중인 게임</h1>
+  <p class="home-subtitle">이어서 즐기기</p>
   <% if (playing.length) { %>
     <ul class="home-rail playing-rail" tabindex="0" aria-labelledby="playing-heading">
       <% for (const game of playing) { %>
@@ -26,15 +27,11 @@
 </section>
 
 <section class="home-section" aria-labelledby="memo-heading">
-  <h2 id="memo-heading"><a class="home-section-link" href="/journal">최근 플레이 일지</a></h2>
+  <h2 id="memo-heading"><a class="home-section-link" href="/journal">메모</a></h2>
   <% if (entries.length) { %>
     <ul class="home-rail memo-rail" tabindex="0" aria-labelledby="memo-heading">
-      <% for (const entry of entries) { %>
-        <li class="memo-card">
-          <h3><a class="home-game-link" href="<%= entry.href %>"><%= entry.title %></a></h3>
-          <p><%= entry.body %></p>
-          <p class="home-meta"><%= entry.gameTitle %> · <%= entry.dateText %></p>
-        </li>
+      <% for (const note of entries) { %>
+        <li><%- include("noteTile", { note }) %></li>
       <% } %>
     </ul>
   <% } else { %>
@@ -45,21 +42,9 @@
 <section class="home-section" aria-labelledby="queue-heading">
   <h2 id="queue-heading"><a class="home-section-link" href="/queue">다음 플레이</a></h2>
   <% if (queue.length) { %>
-    <ul class="home-queue">
-      <% for (const game of queue) { %>
-        <li>
-          <a class="queue-item home-game-link" href="<%= game.href %>">
-            <% if (game.coverUrl) { %>
-              <img class="home-cover" src="<%= game.coverUrl %>" alt="" loading="lazy" data-cover-fallback>
-            <% } else { %>
-              <span class="poster-placeholder" aria-hidden="true">커버 없음</span>
-            <% } %>
-            <div>
-              <h3><%= game.title %></h3>
-              <p class="home-meta"><%= game.metaText %></p>
-            </div>
-          </a>
-        </li>
+    <ul class="game-row-list">
+      <% for (const row of queue) { %>
+        <li><%- include("gameRow", { row }) %></li>
       <% } %>
     </ul>
   <% } else { %>
@@ -69,7 +54,7 @@
 
 <section class="home-section" aria-labelledby="steam-heading">
   <h2 id="steam-heading"><a class="home-section-link" href="/account">Steam 동기화</a></h2>
-  <p class="home-meta"><%= steamStatusText %></p>
+  <p class="home-subtitle"><%= steamStatusText %></p>
 </section>
 
 <section class="home-section" aria-labelledby="home-stats-heading">
