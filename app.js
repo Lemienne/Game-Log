@@ -29,7 +29,7 @@ if (env.nodeEnv === "production") {
   app.set("trust proxy", 1);
 }
 
-// view engine setup
+// 화면은 views 폴더의 EJS 파일로 그린다
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");
 
