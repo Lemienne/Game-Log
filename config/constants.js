@@ -42,6 +42,25 @@ const PASSWORD_MIN_LENGTH = 8;
 // IGDB 게임 현지화 지역: 한국(ko-KR)
 const IGDB_KOREA_REGION = 2;
 
+// 로그인·가입 화면에 커버를 띄울 후보 게임의 IGDB id
+const LOGIN_POSTER_IGDB_IDS = [
+  1942, // The Witcher 3: Wild Hunt
+  113112, // Hades
+  119133, // Elden Ring
+  17000, // Stardew Valley
+  14593, // Hollow Knight
+  26226, // Celeste
+  72, // Portal 2
+  119171, // Baldur's Gate 3
+  1877, // Cyberpunk 2077
+  25076, // Red Dead Redemption 2
+  7346, // The Legend of Zelda: Breath of the Wild
+  26472, // Disco Elysium
+];
+
+// 로그인·가입 화면에 한 번에 보여 줄 커버 수
+const LOGIN_POSTER_COUNT = 3;
+
 module.exports = {
   STATUSES,
   STATUS_LABELS,
@@ -52,4 +71,6 @@ module.exports = {
   METADATA_SOURCES,
   PASSWORD_MIN_LENGTH,
   IGDB_KOREA_REGION,
+  LOGIN_POSTER_IGDB_IDS,
+  LOGIN_POSTER_COUNT,
 };

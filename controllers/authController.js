@@ -1,12 +1,15 @@
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
-const { PASSWORD_MIN_LENGTH } = require("../config/constants");
+const Game = require("../models/Game");
+const { getCoverUrl } = require("../services/gameCatalog");
+const { PASSWORD_MIN_LENGTH, LOGIN_POSTER_IGDB_IDS, LOGIN_POSTER_COUNT } = require("../config/constants");
 
 const BCRYPT_SALT_ROUNDS = 10;
 const PASSWORD_LENGTH_MESSAGE = `비밀번호는 ${PASSWORD_MIN_LENGTH}자 이상이어야 합니다.`;
 const DUPLICATE_EMAIL_MESSAGE = "이미 가입된 이메일입니다.";
 const LOGIN_FAILED_MESSAGE = "이메일 또는 비밀번호가 올바르지 않습니다.";
 const SIGNUP_WELCOME_MESSAGE = "가입을 환영합니다.";
+const POSTER_COVER_SIZE = "cover_big";
 
 // 문자열이 아닌 값(객체 등)은 빈 문자열로 바꿔 쿼리 연산자 주입을 막는다
 function readText(value) {
@@ -16,22 +19,56 @@ function readText(value) {
   return "";
 }
 
-function renderSignupForm(res, status, values, errors) {
+// 배열을 무작위 순서로 섞은 새 배열을 돌려준다 (피셔-예이츠 방식)
+function shuffle(items) {
+  const shuffledItems = items.slice();
+  for (let index = shuffledItems.length - 1; index > 0; index--) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    const temporary = shuffledItems[index];
+    shuffledItems[index] = shuffledItems[randomIndex];
+    shuffledItems[randomIndex] = temporary;
+  }
+  return shuffledItems;
+}
+
+// 후보 게임 중 커버가 있는 것을 무작위로 골라 { title, coverUrl } 목록으로 돌려준다
+async function findLoginPosters() {
+  const games = await Game.find({ igdbId: { $in: LOGIN_POSTER_IGDB_IDS } });
+  const shuffledGames = shuffle(games);
+
+  const posters = [];
+  for (const game of shuffledGames) {
+    if (posters.length === LOGIN_POSTER_COUNT) {
+      break;
+    }
+    const coverUrl = getCoverUrl(game, POSTER_COVER_SIZE);
+    if (coverUrl) {
+      posters.push({ title: game.title, coverUrl: coverUrl });
+    }
+  }
+  return posters;
+}
+
+async function renderSignupForm(res, status, values, errors) {
+  const posters = await findLoginPosters();
   res.status(status).render("auth/signup", {
     title: "회원가입",
     headerLabel: "Game Log",
     headerHref: "/",
     passwordMinLength: PASSWORD_MIN_LENGTH,
+    posters,
     values,
     errors,
   });
 }
 
-function renderLoginForm(res, status, values, errors) {
+async function renderLoginForm(res, status, values, errors) {
+  const posters = await findLoginPosters();
   res.status(status).render("auth/login", {
     title: "로그인",
     headerLabel: "Game Log",
     headerHref: "/",
+    posters,
     values,
     errors,
   });
@@ -82,11 +119,11 @@ function startUserSession(req, userId, flash, done) {
   });
 }
 
-function showSignup(req, res) {
+async function showSignup(req, res) {
   if (req.session.userId) {
     return res.redirect("/");
   }
-  renderSignupForm(res, 200, { email: "", nickname: "" }, []);
+  await renderSignupForm(res, 200, { email: "", nickname: "" }, []);
 }
 
 async function signup(req, res, next) {
@@ -96,7 +133,7 @@ async function signup(req, res, next) {
   const values = { email, nickname };
 
   if (password.length < PASSWORD_MIN_LENGTH) {
-    return renderSignupForm(res, 400, values, [PASSWORD_LENGTH_MESSAGE]);
+    return await renderSignupForm(res, 400, values, [PASSWORD_LENGTH_MESSAGE]);
   }
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
@@ -108,7 +145,7 @@ async function signup(req, res, next) {
     if (!messages) {
       throw err;
     }
-    return renderSignupForm(res, 400, values, messages);
+    return await renderSignupForm(res, 400, values, messages);
   }
 
   startUserSession(req, user._id.toString(), SIGNUP_WELCOME_MESSAGE, function (err) {
@@ -119,11 +156,11 @@ async function signup(req, res, next) {
   });
 }
 
-function showLogin(req, res) {
+async function showLogin(req, res) {
   if (req.session.userId) {
     return res.redirect("/");
   }
-  renderLoginForm(res, 200, { email: "" }, []);
+  await renderLoginForm(res, 200, { email: "" }, []);
 }
 
 async function login(req, res, next) {
@@ -132,7 +169,7 @@ async function login(req, res, next) {
 
   const user = await findUserByLogin(email, password);
   if (!user) {
-    return renderLoginForm(res, 400, { email }, [LOGIN_FAILED_MESSAGE]);
+    return await renderLoginForm(res, 400, { email }, [LOGIN_FAILED_MESSAGE]);
   }
 
   startUserSession(req, user._id.toString(), null, function (err) {
