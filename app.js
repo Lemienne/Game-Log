@@ -39,13 +39,15 @@ app.use(express.urlencoded({ extended: false }));
 // 폼의 ?_method=PUT 같은 값을 보고 요청 메서드를 바꾼다
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "public")));
-app.use(sessionMiddleware);
 
-// 라우터 전에 DB 연결 대기 (실패 시 에러 핸들러로 전달)
+// 라우터 전에 DB 연결 대기 (실패 시 세션 없이 에러 핸들러로 전달)
 app.use(async (req, res, next) => {
   await connectDB();
   next();
 });
+
+// 세션 저장소가 mongoose 연결을 함께 쓰므로 DB 연결 대기 뒤에 둔다
+app.use(sessionMiddleware);
 
 // 현재 사용자를 DB에서 찾으므로 DB 연결 대기 뒤에 둔다
 app.use(setLocals);
