@@ -16,7 +16,12 @@ const MANUAL_SOURCE = "manual";
 const DEFAULT_SORT = "recent";
 const COVER_SIZE = "cover_small";
 const GAMES_PATH = "/library/games";
+const RESET_HREF = GAMES_PATH + "?reset=1";
+const BULK_STATUS_ACTION = GAMES_PATH + "/status?_method=PUT";
 const FILTER_LABEL = "필터";
+
+// 이 중 하나라도 쿼리에 있으면 저장된 조건 대신 쿼리 조건으로 목록을 보여 준다
+const LIST_QUERY_KEYS = ["status", "platform", "sort", "q"];
 
 // 보유 게임 탭에서 고를 수 있는 상태 (위시리스트 제외)
 const OWNED_STATUSES = STATUSES.filter(function (status) {
@@ -151,12 +156,29 @@ function toListItem(userGame) {
   }
 
   return {
+    id: String(userGame._id),
     href: "/games/" + game._id,
     title: game.title,
     coverUrl: getCoverUrl(game, COVER_SIZE),
     statusLabel: STATUS_LABELS[userGame.status],
     detailText: details.join(" · "),
+    statusAction: "/library/" + userGame._id + "/status?_method=PUT",
+    statusChoices: buildStatusChoices(userGame),
   };
+}
+
+// 행의 상태 메뉴 항목. 수정 화면과 같이 Steam 항목에는 위시리스트를 넣지 않는다
+function buildStatusChoices(userGame) {
+  const statusOptions = buildEditStatusOptions(getSteamOwnerships(userGame));
+  const choices = [];
+  for (const option of statusOptions) {
+    choices.push({
+      value: option.value,
+      label: option.label,
+      isCurrent: option.value === userGame.status,
+    });
+  }
+  return choices;
 }
 
 function toListItems(userGames) {
@@ -167,20 +189,20 @@ function toListItems(userGames) {
   return items;
 }
 
-function getTabHref(isWishlist) {
-  if (isWishlist) {
-    return GAMES_PATH + "?status=" + WISHLIST_STATUS;
+// 쿼리의 status 값. 위시리스트 탭이면 wishlist, 보유 게임 탭이면 고른 상태(없으면 빈 값)
+function getStatusParam(options) {
+  if (options.isWishlist) {
+    return WISHLIST_STATUS;
   }
-  return GAMES_PATH;
+  return options.status;
 }
 
-// 지금 걸린 탭·필터·검색어는 그대로 두고 정렬만 바꾼 목록 주소를 만든다
-function buildSortHref(options, sort) {
+// 목록 조건을 모두 담은 주소를 만든다. 정렬은 항상 넣어 쿼리 없는 주소(저장된 조건)와 구분한다
+function buildListHref(options, isEditing) {
   const params = new URLSearchParams();
-  if (options.isWishlist) {
-    params.set("status", WISHLIST_STATUS);
-  } else if (options.status) {
-    params.set("status", options.status);
+  const status = getStatusParam(options);
+  if (status) {
+    params.set("status", status);
   }
   if (options.platform) {
     params.set("platform", options.platform);
@@ -188,15 +210,23 @@ function buildSortHref(options, sort) {
   if (options.keyword) {
     params.set("q", options.keyword);
   }
-  if (sort !== DEFAULT_SORT) {
-    params.set("sort", sort);
+  params.set("sort", options.sort);
+  if (isEditing) {
+    params.set("edit", "1");
   }
+  return GAMES_PATH + "?" + params.toString();
+}
 
-  const query = params.toString();
-  if (query === "") {
-    return GAMES_PATH;
-  }
-  return GAMES_PATH + "?" + query;
+// 탭을 누르면 그 탭의 처음 조건으로 연다
+function getTabHref(isWishlist) {
+  const tabOptions = { isWishlist, status: "", platform: "", sort: DEFAULT_SORT, keyword: "" };
+  return buildListHref(tabOptions, false);
+}
+
+// 지금 걸린 탭·필터·검색어는 그대로 두고 정렬만 바꾼 목록 주소를 만든다
+function buildSortHref(options, sort) {
+  const sortOptions = { ...options, sort };
+  return buildListHref(sortOptions, false);
 }
 
 function buildSortLinks(options) {
@@ -243,6 +273,15 @@ function buildStatusOptions() {
   return statusOptions;
 }
 
+// 편집 화면에서 한 번에 바꿀 상태 목록 (위시리스트 포함)
+function buildBulkStatusOptions() {
+  const statusOptions = [];
+  for (const status of STATUSES) {
+    statusOptions.push({ value: status, label: STATUS_LABELS[status] });
+  }
+  return statusOptions;
+}
+
 function buildPlatformOptions() {
   const platformOptions = [{ value: "", label: "모든 플랫폼" }];
   for (const platform of PLATFORMS) {
@@ -260,7 +299,7 @@ function getEmptyState(options) {
   if (hasListFilter(options)) {
     return {
       message: FILTER_EMPTY_MESSAGE,
-      linkHref: getTabHref(options.isWishlist),
+      linkHref: RESET_HREF,
       linkLabel: "조건 초기화",
     };
   }
@@ -286,8 +325,55 @@ async function findLibraryGames(userId, options) {
   return result;
 }
 
+function hasListQuery(query) {
+  for (const key of LIST_QUERY_KEYS) {
+    if (query[key] !== undefined) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// 세션에 저장한 목록 조건을 꺼낸다. 값 검사는 쿼리와 같이 readListOptions가 한다
+function readSavedListQuery(session) {
+  const saved = session.libraryListQuery;
+  if (saved && typeof saved === "object") {
+    return saved;
+  }
+  return {};
+}
+
+// 탭·상태·플랫폼·정렬만 저장한다. 제목 검색어는 기억하지 않는다
+function saveListQuery(session, options) {
+  session.libraryListQuery = {
+    status: getStatusParam(options),
+    platform: options.platform,
+    sort: options.sort,
+  };
+}
+
+function clearSavedListQuery(session) {
+  delete session.libraryListQuery;
+}
+
+// 쿼리에 목록 조건이 있으면 그 조건을, 없으면 저장된 조건을 쓴다
+function chooseListQuery(req) {
+  if (hasListQuery(req.query)) {
+    return req.query;
+  }
+  return readSavedListQuery(req.session);
+}
+
 async function listGames(req, res) {
-  const options = readListOptions(req.query);
+  // 조건 초기화: 저장된 조건을 지우고 처음 조건의 목록으로 보낸다
+  if (req.query.reset !== undefined) {
+    clearSavedListQuery(req.session);
+    return res.redirect(GAMES_PATH);
+  }
+  const options = readListOptions(chooseListQuery(req));
+  saveListQuery(req.session, options);
+  // 편집(여러 게임 한 번에 상태 변경) 화면인지. 세션에 기억하지 않는다
+  const isEditing = req.query.edit === "1";
 
   const userGames = await findLibraryGames(req.user._id, options);
   const items = toListItems(userGames);
@@ -306,6 +392,13 @@ async function listGames(req, res) {
     platformOptions: buildPlatformOptions(),
     sortLabel: getSortLabel(options.sort),
     sortLinks: buildSortLinks(options),
+    resetHref: RESET_HREF,
+    returnHref: buildListHref(options, isEditing),
+    isEditing,
+    editHref: buildListHref(options, true),
+    doneHref: buildListHref(options, false),
+    bulkAction: BULK_STATUS_ACTION,
+    bulkStatusOptions: buildBulkStatusOptions(),
     items,
     emptyState: getEmptyState(options),
   });
@@ -488,6 +581,24 @@ function applyEditForm(userGame, values, steamOwnerships) {
   userGame.status = values.status;
   userGame.isFullyCompleted = values.isFullyCompleted;
   userGame.ownerships = ownerships;
+}
+
+// 상태만 바꾼 수정 폼 값으로 update와 같은 규칙을 검사하고, 통과하면 항목에 반영한다. 걸린 규칙의 문구 목록을 돌려준다
+function applyStatusChange(userGame, status) {
+  const values = getSavedFormValues(userGame);
+  values.status = status;
+  const steamOwnerships = getSteamOwnerships(userGame);
+
+  const errors = checkEditForm(values, steamOwnerships);
+  if (errors.length === 0) {
+    applyEditForm(userGame, values, steamOwnerships);
+  }
+  return errors;
+}
+
+// 보유 플랫폼이 없어 상태를 바꾸지 못했는지 (수정 화면에서 플랫폼을 골라야 한다)
+function needsOwnedPlatform(errors) {
+  return errors.includes(OWNED_PLATFORM_REQUIRED_MESSAGE);
 }
 
 function getValidationMessages(err) {
@@ -676,4 +787,7 @@ module.exports = {
   edit,
   update,
   destroy,
+  applyStatusChange,
+  needsOwnedPlatform,
+  getValidationMessages,
 };

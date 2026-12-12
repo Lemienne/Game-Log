@@ -13,6 +13,7 @@
       </nav>
       <div class="library-list-header">
         <span class="library-list-count">게임 <%= items.length %>개</span>
+        <% if (!isEditing) { %>
         <details class="library-dropdown" name="library-toolbar">
           <summary class="library-dropdown-toggle"><%= filterSummary %> ⌄</summary>
           <form class="library-filter library-dropdown-panel" method="get" action="/library/games">
@@ -42,6 +43,7 @@
             </label>
             <input type="hidden" name="sort" value="<%= options.sort %>">
             <button class="library-filter-submit" type="submit">적용</button>
+            <a class="library-filter-reset" href="<%= resetHref %>">조건 초기화</a>
           </form>
         </details>
         <details class="library-dropdown" name="library-toolbar">
@@ -52,14 +54,52 @@
             <% } %>
           </ul>
         </details>
+        <% if (items.length > 0) { %>
+          <a class="library-edit-link" href="<%= editHref %>">편집</a>
+        <% } %>
+        <% } %>
       </div>
       <% if (items.length === 0) { %>
         <%- include("../partials/emptyState", emptyState) %>
+      <% } else if (isEditing) { %>
+        <form class="library-bulk-form" method="post" action="<%= bulkAction %>">
+          <input type="hidden" name="returnTo" value="<%= returnHref %>">
+          <ul class="library-game-list">
+            <% for (const item of items) { %>
+              <li class="library-game-row">
+                <label class="library-row-select">
+                  <input class="library-select-check" type="checkbox" name="ids" value="<%= item.id %>">
+                  <%- include("../partials/gameCover", { coverUrl: item.coverUrl }) %>
+                  <span class="library-row-text">
+                    <span class="library-row-title"><%= item.title %></span>
+                    <% if (item.detailText) { %>
+                      <small><%= item.detailText %></small>
+                    <% } %>
+                  </span>
+                  <span class="library-row-status"><%= item.statusLabel %></span>
+                </label>
+              </li>
+            <% } %>
+          </ul>
+          <div class="library-bulk-bar">
+            <label>
+              <span class="visually-hidden">바꿀 상태</span>
+              <select name="status" required>
+                <option value="">바꿀 상태</option>
+                <% for (const option of bulkStatusOptions) { %>
+                  <option value="<%= option.value %>"><%= option.label %></option>
+                <% } %>
+              </select>
+            </label>
+            <button class="library-filter-submit library-bulk-submit" type="submit">변경</button>
+            <a class="library-bulk-done" href="<%= doneHref %>">완료</a>
+          </div>
+        </form>
       <% } else { %>
         <ul class="library-game-list">
           <% for (const item of items) { %>
-            <li>
-              <a class="library-game-row" href="<%= item.href %>">
+            <li class="library-game-row">
+              <a class="library-row-link" href="<%= item.href %>">
                 <%- include("../partials/gameCover", { coverUrl: item.coverUrl }) %>
                 <span class="library-row-text">
                   <span class="library-row-title"><%= item.title %></span>
@@ -67,8 +107,16 @@
                     <small><%= item.detailText %></small>
                   <% } %>
                 </span>
-                <span class="library-row-status"><%= item.statusLabel %></span>
               </a>
+              <details class="library-status-menu" name="library-toolbar">
+                <summary class="library-row-status library-status-toggle"><%= item.statusLabel %> ⌄</summary>
+                <form class="library-status-list library-dropdown-panel" method="post" action="<%= item.statusAction %>">
+                  <input type="hidden" name="returnTo" value="<%= returnHref %>">
+                  <% for (const choice of item.statusChoices) { %>
+                    <button type="submit" name="status" value="<%= choice.value %>" <% if (choice.isCurrent) { %>disabled aria-current="true"<% } %>><%= choice.label %></button>
+                  <% } %>
+                </form>
+              </details>
             </li>
           <% } %>
         </ul>
