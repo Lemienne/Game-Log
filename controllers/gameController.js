@@ -4,7 +4,7 @@ const Game = require("../models/Game");
 const UserGame = require("../models/UserGame");
 const JournalEntry = require("../models/JournalEntry");
 const gameCatalog = require("../services/gameCatalog");
-const { formatPlaytime } = require("../services/displayFormat");
+const { formatPlaytime, formatDateOnly } = require("../services/displayFormat");
 const journalController = require("./journalController");
 const goalController = require("./goalController");
 const reviewController = require("./reviewController");
@@ -27,10 +27,7 @@ function formatReleaseDate(date) {
   if (!date) {
     return "출시일 미정";
   }
-  const year = date.getUTCFullYear();
-  const month = date.getUTCMonth() + 1;
-  const day = date.getUTCDate();
-  return year + "년 " + month + "월 " + day + "일";
+  return formatDateOnly(date);
 }
 
 // 이름 목록을 쉼표로 잇는다. 비어 있으면 "정보 없음"

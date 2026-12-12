@@ -1,23 +1,12 @@
 const { AUTO_SYNC_INTERVAL_HOURS } = require("../services/steamSync");
+const { formatKoreanDateTime } = require("../services/displayFormat");
 
-const KOREA_TIME_OFFSET_MS = 9 * 60 * 60 * 1000; // 한국 시간은 UTC+9
 const NEVER_SYNCED_TEXT = "아직 동기화하지 않았습니다";
 
 const LAST_SYNC_STATUS_TEXTS = {
   private_or_empty: "Steam에서 보유 게임을 받지 못했습니다. 보유 게임이 있다면 Steam 프로필의 \"게임 세부 정보\"를 공개로 바꾼 뒤 다시 동기화해 주세요.",
   error: "마지막 동기화가 실패했습니다. 잠시 후 다시 시도해 주세요.",
 };
-
-// 날짜를 한국 시간 기준 "2026년 11월 30일 09:05" 형태로 바꾼다
-function formatKoreanDateTime(date) {
-  const koreaTime = new Date(date.getTime() + KOREA_TIME_OFFSET_MS);
-  const year = koreaTime.getUTCFullYear();
-  const month = koreaTime.getUTCMonth() + 1;
-  const day = koreaTime.getUTCDate();
-  const hours = String(koreaTime.getUTCHours()).padStart(2, "0");
-  const minutes = String(koreaTime.getUTCMinutes()).padStart(2, "0");
-  return year + "년 " + month + "월 " + day + "일 " + hours + ":" + minutes;
-}
 
 function buildLastSyncedText(steam) {
   if (!steam.lastSyncedAt) {

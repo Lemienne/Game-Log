@@ -1,6 +1,7 @@
 const createError = require("http-errors");
 const Game = require("../models/Game");
 const Review = require("../models/Review");
+const { formatKoreanDate } = require("../services/displayFormat");
 
 const RATING_MIN = 0.5;
 const RATING_MAX = 5;
@@ -68,16 +69,6 @@ function formatRating(rating) {
     return UNRATED_TEXT;
   }
   return rating + " / " + RATING_MAX;
-}
-
-// 작성일을 한국 시간 기준 "2026년 11월 30일" 형태로 바꾼다 (서버 시간대와 상관없이 같게)
-function formatDate(date) {
-  return date.toLocaleDateString("ko-KR", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
 }
 
 function getReviewTabHref(userGame) {
@@ -158,7 +149,7 @@ function toOtherReviewItems(reviews, userId) {
       nickname: review.user.nickname,
       ratingText: formatRating(review.rating),
       body: review.body || "",
-      createdText: formatDate(review.createdAt),
+      createdText: formatKoreanDate(review.createdAt),
     });
   }
   return items;

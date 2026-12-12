@@ -2,6 +2,7 @@ const createError = require("http-errors");
 const JournalEntry = require("../models/JournalEntry");
 const Game = require("../models/Game");
 const goalController = require("./goalController");
+const { formatDateOnly } = require("../services/displayFormat");
 
 // 서버가 UTC로 돌아도 "오늘"은 한국 시간 날짜로 정한다
 const KOREA_TIME_OFFSET_MS = 9 * 60 * 60 * 1000;
@@ -31,14 +32,6 @@ function getTodayText() {
 // 저장된 날짜(UTC 자정)를 폼에 넣을 "2026-11-30" 형태로 바꾼다
 function toDateText(date) {
   return date.toISOString().slice(0, 10);
-}
-
-// 날짜를 "2026년 11월 30일" 형태로 바꾼다. 날짜만 다루므로 UTC 기준으로 꺼낸다
-function formatPlayedOn(date) {
-  const year = date.getUTCFullYear();
-  const month = date.getUTCMonth() + 1;
-  const day = date.getUTCDate();
-  return year + "년 " + month + "월 " + day + "일";
 }
 
 // "2026-11-30"을 UTC 자정의 Date로 바꾼다. 형식이 틀리거나 없는 날짜(2월 30일 등)면 null
@@ -91,7 +84,7 @@ function buildEntryItem(entry) {
   return {
     title: entry.title,
     body: entry.body,
-    playedOnText: formatPlayedOn(entry.playedOn),
+    playedOnText: formatDateOnly(entry.playedOn),
     editHref: getEditHref(entry),
   };
 }

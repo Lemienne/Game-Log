@@ -2,7 +2,7 @@ const JournalEntry = require("../models/JournalEntry");
 const UserGame = require("../models/UserGame");
 const { PLATFORM_LABELS } = require("../config/constants");
 const { getCoverUrl } = require("../services/gameCatalog");
-const { formatPlaytime } = require("../services/displayFormat");
+const { formatPlaytime, formatDateOnly, formatKoreanDate } = require("../services/displayFormat");
 const { needsAutoSync } = require("../services/steamSync");
 
 // 홈의 각 구역(플레이 중, 예정, 최근 일지)에 보여 줄 최대 개수
@@ -20,13 +20,6 @@ const STEAM_SYNC_ERROR_TEXT = "마지막 Steam 동기화가 실패했습니다."
 const STEAM_PRIVATE_OR_EMPTY_TEXT = "Steam 보유 게임을 받지 못했습니다.";
 const STEAM_NOT_SYNCED_TEXT = "아직 Steam을 동기화하지 않았습니다.";
 const STEAM_LAST_SYNCED_PREFIX = "마지막 동기화 · ";
-
-// 서버가 UTC로 돌아도 날짜는 한국 시간으로 "2026. 12. 3." 형태로 보여 준다
-const KOREAN_DATE_FORMAT = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium" });
-
-function formatDate(date) {
-  return KOREAN_DATE_FORMAT.format(date);
-}
 
 // 최근에 바뀐 플레이 중 게임부터 가져온다
 async function findPlayingGames(userId) {
@@ -123,7 +116,7 @@ function toJournalCard(entry) {
     gameTitle: entry.game.title,
     href: getGameRecordsHref(entry.game._id),
     body: buildBodyPreview(entry.body),
-    dateText: formatDate(entry.playedOn),
+    dateText: formatDateOnly(entry.playedOn),
   };
 }
 
@@ -152,7 +145,7 @@ function buildSteamStatusText(steam) {
   if (!steam.lastSyncedAt) {
     return STEAM_NOT_SYNCED_TEXT;
   }
-  return STEAM_LAST_SYNCED_PREFIX + formatDate(steam.lastSyncedAt);
+  return STEAM_LAST_SYNCED_PREFIX + formatKoreanDate(steam.lastSyncedAt);
 }
 
 // 홈: 플레이 중·예정 게임, 최근 일지, Steam 동기화 상태를 보여 준다
