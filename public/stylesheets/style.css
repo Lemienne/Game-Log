@@ -710,14 +710,22 @@ summary.library-menu-entry::-webkit-details-marker {
   color: var(--accent);
 }
 
+/* 행은 상세로 가는 링크(커버와 글자)와 상태 메뉴 두 칸으로 나뉜다 */
 .library-game-row {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+  border-bottom: 1px solid var(--library-line);
+  font-size: 14px;
+}
+
+.library-row-link {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
   align-items: center;
   gap: var(--space-md);
   padding: 12px 0;
-  border-bottom: 1px solid var(--library-line);
-  font-size: 14px;
 }
 
 .library-game-row .library-poster {
@@ -746,6 +754,53 @@ summary.library-menu-entry::-webkit-details-marker {
   color: var(--accent);
   font-size: 12px;
   white-space: nowrap;
+}
+
+.library-status-menu {
+  position: relative;
+}
+
+/* 누르기 쉽도록 위아래에 여백을 둔다 */
+.library-status-toggle {
+  display: block;
+  padding: var(--space-md) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.library-status-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.library-content .library-status-list {
+  left: auto;
+  top: calc(100% + 4px);
+  width: 140px;
+  padding: 4px 0;
+}
+
+/* 목록 끝의 세 행은 메뉴를 위로 펼쳐 하단 메뉴나 화면 끝에 가려지지 않게 한다 (목록이 짧아 맨 위 세 행이면 아래로) */
+.library-game-list > li:nth-last-child(-n + 3):not(:nth-child(-n + 3)) .library-status-list {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.library-status-list button {
+  display: block;
+  width: 100%;
+  padding: 10px var(--space-lg);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.library-status-list button[aria-current] {
+  color: var(--accent);
+  cursor: default;
 }
 
 .library-cover {

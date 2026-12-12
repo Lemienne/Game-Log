@@ -160,7 +160,23 @@ function toListItem(userGame) {
     coverUrl: getCoverUrl(game, COVER_SIZE),
     statusLabel: STATUS_LABELS[userGame.status],
     detailText: details.join(" · "),
+    statusAction: "/library/" + userGame._id + "/status?_method=PUT",
+    statusChoices: buildStatusChoices(userGame),
   };
+}
+
+// 행의 상태 메뉴 항목. 수정 화면과 같이 Steam 항목에는 위시리스트를 넣지 않는다
+function buildStatusChoices(userGame) {
+  const statusOptions = buildEditStatusOptions(getSteamOwnerships(userGame));
+  const choices = [];
+  for (const option of statusOptions) {
+    choices.push({
+      value: option.value,
+      label: option.label,
+      isCurrent: option.value === userGame.status,
+    });
+  }
+  return choices;
 }
 
 function toListItems(userGames) {
@@ -361,6 +377,7 @@ async function listGames(req, res) {
     sortLabel: getSortLabel(options.sort),
     sortLinks: buildSortLinks(options),
     resetHref: RESET_HREF,
+    returnHref: buildListHref(options),
     items,
     emptyState: getEmptyState(options),
   });
@@ -543,6 +560,24 @@ function applyEditForm(userGame, values, steamOwnerships) {
   userGame.status = values.status;
   userGame.isFullyCompleted = values.isFullyCompleted;
   userGame.ownerships = ownerships;
+}
+
+// 상태만 바꾼 수정 폼 값으로 update와 같은 규칙을 검사하고, 통과하면 항목에 반영한다. 걸린 규칙의 문구 목록을 돌려준다
+function applyStatusChange(userGame, status) {
+  const values = getSavedFormValues(userGame);
+  values.status = status;
+  const steamOwnerships = getSteamOwnerships(userGame);
+
+  const errors = checkEditForm(values, steamOwnerships);
+  if (errors.length === 0) {
+    applyEditForm(userGame, values, steamOwnerships);
+  }
+  return errors;
+}
+
+// 보유 플랫폼이 없어 상태를 바꾸지 못했는지 (수정 화면에서 플랫폼을 골라야 한다)
+function needsOwnedPlatform(errors) {
+  return errors.includes(OWNED_PLATFORM_REQUIRED_MESSAGE);
 }
 
 function getValidationMessages(err) {
@@ -731,4 +766,7 @@ module.exports = {
   edit,
   update,
   destroy,
+  applyStatusChange,
+  needsOwnedPlatform,
+  getValidationMessages,
 };
