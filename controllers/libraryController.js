@@ -554,9 +554,10 @@ async function deleteUserGameWithRecords(userGame) {
 }
 
 async function create(req, res) {
-  const gameId = readText(req.body.game);
-  const status = readStatus(req.body.status);
-  const platform = readPlatform(req.body.platform);
+  const body = req.body || {}; // 본문 없이 온 요청은 req.body가 undefined다
+  const gameId = readText(body.game);
+  const status = readStatus(body.status);
+  const platform = readPlatform(body.platform);
 
   const game = await Game.findById(gameId);
   if (!game) {
@@ -603,7 +604,8 @@ async function edit(req, res) {
 
 async function update(req, res) {
   const userGame = req.userGame;
-  const values = readEditForm(req.body);
+  const body = req.body || {}; // 본문 없이 온 요청은 req.body가 undefined다
+  const values = readEditForm(body);
   const steamOwnerships = getSteamOwnerships(userGame);
 
   const game = await findGameOfUserGame(userGame);

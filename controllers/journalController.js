@@ -215,7 +215,8 @@ async function index(req, res) {
 
 async function create(req, res) {
   const userGame = req.userGame;
-  const values = readEntryForm(req.body);
+  const body = req.body || {}; // 본문 없이 온 요청은 req.body가 undefined다
+  const values = readEntryForm(body);
   const playedOn = parsePlayedOn(values.playedOn);
 
   // 주인과 게임은 본문이 아니라 로그인 사용자와 라이브러리 항목에서 넣는다
@@ -253,7 +254,8 @@ async function edit(req, res) {
 
 async function update(req, res) {
   const entry = await findOwnedEntry(req.params.entryId, req.user._id);
-  const values = readEntryForm(req.body);
+  const body = req.body || {}; // 본문 없이 온 요청은 req.body가 undefined다
+  const values = readEntryForm(body);
   const playedOn = parsePlayedOn(values.playedOn);
 
   entry.title = values.title;

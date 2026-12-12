@@ -90,9 +90,10 @@ function showSignup(req, res) {
 }
 
 async function signup(req, res, next) {
-  const email = readText(req.body.email);
-  const password = readText(req.body.password);
-  const nickname = readText(req.body.nickname);
+  const body = req.body || {}; // 본문 없이 온 요청은 req.body가 undefined다
+  const email = readText(body.email);
+  const password = readText(body.password);
+  const nickname = readText(body.nickname);
   const values = { email, nickname };
 
   if (password.length < PASSWORD_MIN_LENGTH) {
@@ -127,8 +128,9 @@ function showLogin(req, res) {
 }
 
 async function login(req, res, next) {
-  const email = readText(req.body.email);
-  const password = readText(req.body.password);
+  const body = req.body || {}; // 본문 없이 온 요청은 req.body가 undefined다
+  const email = readText(body.email);
+  const password = readText(body.password);
 
   const user = await findUserByLogin(email, password);
   if (!user) {
