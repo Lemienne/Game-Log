@@ -3,29 +3,40 @@
   <%- include("../partials/head") %>
   <body class="<%= showNavigation ? 'has-navigation' : '' %>">
     <%- include("../partials/header") %>
-    <main class="page-content library-content">
+    <main class="page-content library-content queue-content">
       <%- include("../partials/flash") %>
-      <h1>다음에 플레이할 게임</h1>
-      <p class="library-subtitle">"예정"으로 표시한 게임을 추가한 순서대로 보여 줍니다.</p>
-      <% if (items.length === 0) { %>
-        <%- include("../partials/emptyState", { message: '아직 "예정"으로 표시한 게임이 없습니다. 라이브러리에서 다음에 플레이할 게임을 골라 보세요.', linkHref: "/library", linkLabel: "라이브러리로 가기" }) %>
+      <h1 class="library-page-title">다음에는 이 게임</h1>
+      <p class="queue-subtitle">기다리는 모험을 나만의 순서로.</p>
+      <% if (rows.length === 0) { %>
+        <%- include("../partials/emptyState", { message: '아직 "예정"으로 표시한 게임이 없습니다. 라이브러리에서 다음에 플레이할 게임을 골라 보세요.', linkHref: "/library/games", linkLabel: "라이브러리로 가기" }) %>
       <% } else { %>
-        <ol class="queue-order">
-          <% for (const [index, item] of items.entries()) { %>
+        <ul class="home-rail playing-rail queue-rail" tabindex="0" aria-label="예정 게임 커버">
+          <% for (const card of cards) { %>
             <li>
-              <a class="queue-order-row" href="<%= item.href %>">
-                <strong><%= index + 1 %></strong>
-                <%- include("../partials/gameCover", { coverUrl: item.coverUrl }) %>
-                <span>
-                  <%= item.title %>
-                  <% if (item.detailText) { %>
-                    <small><%= item.detailText %></small>
-                  <% } %>
-                </span>
-              </a>
+              <%- include("../partials/playingCard", { game: card, statusText: cardStatusText }) %>
             </li>
           <% } %>
-        </ol>
+        </ul>
+        <section class="queue-order-section" aria-labelledby="queue-order-heading">
+          <h2 id="queue-order-heading">나의 플레이 순서</h2>
+          <ol class="queue-order">
+            <% for (const row of rows) { %>
+              <li>
+                <a class="queue-order-row" href="<%= row.href %>">
+                  <strong><%= row.orderText %></strong>
+                  <%- include("../partials/gameCover", { coverUrl: row.coverUrl }) %>
+                  <span class="library-row-text">
+                    <span class="library-row-title"><%= row.title %></span>
+                    <% if (row.platformText) { %>
+                      <small><%= row.platformText %></small>
+                    <% } %>
+                  </span>
+                </a>
+              </li>
+            <% } %>
+          </ol>
+        </section>
+        <a class="library-play-button queue-add-link" href="/library/games">게임 추가하기</a>
       <% } %>
     </main>
     <%- include("../partials/foot") %>

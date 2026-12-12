@@ -13,7 +13,6 @@ const WISHLIST_STATUS = "wishlist";
 const DEFAULT_STATUS = "none";
 const STEAM_SOURCE = "steam";
 const MANUAL_SOURCE = "manual";
-const QUEUE_STATUS = "backlog";
 const DEFAULT_SORT = "recent";
 const COVER_SIZE = "cover_small";
 const GAMES_PATH = "/library/games";
@@ -309,23 +308,6 @@ async function listGames(req, res) {
     sortLinks: buildSortLinks(options),
     items,
     emptyState: getEmptyState(options),
-  });
-}
-
-// 리스트업: "예정" 항목을 추가한 순서(오래된 것부터)로 보여 준다
-async function queue(req, res) {
-  const userGames = await UserGame.find({ user: req.user._id, status: QUEUE_STATUS })
-    .sort({ createdAt: 1 })
-    .populate("game");
-
-  const items = toListItems(removeMissingGames(userGames));
-
-  res.render("library/queue", {
-    title: "리스트업",
-    headerLabel: "리스트업",
-    headerHref: "/queue",
-    showSearch: true,
-    items,
   });
 }
 
@@ -690,7 +672,6 @@ async function destroy(req, res) {
 
 module.exports = {
   listGames,
-  queue,
   create,
   edit,
   update,
